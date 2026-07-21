@@ -1,0 +1,40 @@
+# Jogos
+
+Uma coleção de jogos educacionais para aprender brincando — geografia, lógica, programação e raciocínio.
+
+**👉 [dwildt.github.io/jogos](https://dwildt.github.io/jogos/)**
+
+## Os jogos
+
+| Jogo | Sobre | Onde |
+|---|---|---|
+| [Copa do Mundo](https://dwildt.github.io/jogos/copa-do-mundo.html) | Partidas de futebol em que o vencedor leva o território do perdedor | Neste repositório |
+| [Enduro](https://dwildt.github.io/enduro/) | Corrida inspirada no clássico do Atari | [dwildt/enduro](https://github.com/dwildt/enduro) |
+| [Jogo da Velha](https://dwildt.github.io/tictactoe/) | O clássico tictactoe | [dwildt/tictactoe](https://github.com/dwildt/tictactoe) |
+| [Sudoku](https://dwildt.github.io/sudoku/) | Complete a grade sem repetir números | [dwildt/sudoku](https://github.com/dwildt/sudoku) |
+| [LogicPath](https://dwildt.github.io/logicpath/) | Programe o caminho do robô, inspirado no Cubetto | [dwildt/logicpath](https://github.com/dwildt/logicpath) |
+
+## Rodando localmente
+
+```bash
+npm start
+```
+
+Abre em `http://localhost:8000`. É o único comando — não precisa instalar nada antes, o `npx` cuida disso.
+
+## Adicionando um jogo
+
+1. Copie um bloco `<a class="game-card">` no [index.html](index.html) e ajuste link, ícone, título e descrição.
+   - Jogo deste repositório: `href="./nome-do-jogo.html"` e tag `Neste repositório`.
+   - Jogo externo: `href` completo, `target="_blank" rel="noopener noreferrer"` e tag `Repositório externo ↗`.
+2. Atualize o contador no header e a tabela acima.
+
+## Deploy
+
+Automático: todo push na `main` publica via GitHub Actions ([deploy.yml](.github/workflows/deploy.yml)). O site é estático, sem build.
+
+> Requer *Settings → Pages → Source* configurado como **GitHub Actions**.
+
+## Licença
+
+MIT

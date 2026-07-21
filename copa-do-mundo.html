@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copa do Mundo — Acorda, que hoje tem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c111b;
+    --panel:#141d2b;
+    --panel-2:#1b2637;
+    --line:#2b3a50;
+    --line-soft:#20304a;
+    --amber:#f5b544;
+    --red:#e5544b;
+    --gold:#ffd166;
+    --text:#e9eef6;
+    --muted:#8494a9;
+    --board-w:min(92vw, 720px);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{margin:0;}
+
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #182338 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #17202f 0%, transparent 55%),
+      var(--ink);
+    color:var(--text);
+    font-family:"Space Grotesk", system-ui, sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:clamp(16px, 3vw, 34px);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--line-soft);
+    padding-bottom:18px;
+    margin-bottom:24px;
+  }
+  .brand{display:flex; flex-direction:column; gap:4px;}
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12px;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    color:var(--amber);
+  }
+  h1{
+    font-family:"Oswald", sans-serif;
+    font-weight:700;
+    font-size:clamp(34px, 7vw, 58px);
+    line-height:.9;
+    letter-spacing:-.01em;
+    margin:0;
+    text-transform:uppercase;
+  }
+  h1 span{color:var(--muted); font-weight:400;}
+  .tagline{
+    color:var(--muted);
+    font-size:14px;
+    max-width:38ch;
+    margin-top:6px;
+  }
+  .counter{
+    font-family:"IBM Plex Mono", monospace;
+    text-align:right;
+    line-height:1.1;
+  }
+  .counter b{
+    display:block;
+    font-size:clamp(28px, 5vw, 40px);
+    color:var(--gold);
+    font-weight:600;
+  }
+  .counter small{
+    font-size:11px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns:var(--board-w) 1fr;
+    gap:clamp(18px, 3vw, 34px);
+    align-items:start;
+  }
+  @media (max-width: 860px){
+    .layout{grid-template-columns:1fr;}
+    :root{--board-w:100%;}
+  }
+
+  /* ---------- Board ---------- */
+  .board-shell{
+    background:linear-gradient(180deg, #101825, #0c121d);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.03), 0 24px 60px -30px #000;
+  }
+  .board{
+    display:grid;
+    grid-template-columns:repeat(var(--cols), 1fr);
+    gap:3px;
+    width:100%;
+  }
+  .cell{
+    position:relative;
+    aspect-ratio:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:5px;
+    background:var(--c, #223);
+    font-size:clamp(1rem, 3.4vmin, 2.1rem);
+    line-height:1;
+    cursor:default;
+    transition:background-color .35s ease;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+    user-select:none;
+    cursor:pointer;
+  }
+  .cell:focus-visible{outline:2px solid #7cc4ff; outline-offset:2px; z-index:5;}
+  .cell .flag{
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));
+    transition:transform .16s ease;
+  }
+  .cell.attacker{
+    box-shadow:inset 0 0 0 2px var(--amber), 0 0 14px -2px var(--amber);
+    z-index:3;
+  }
+  .cell.defender{
+    box-shadow:inset 0 0 0 2px var(--red), 0 0 14px -2px var(--red);
+    z-index:3;
+  }
+  .cell.flip .flag{transform:rotateY(90deg) scale(.6);}
+  .cell.won{ animation:pop .4s ease; }
+  .cell.selected{
+    box-shadow:inset 0 0 0 3px #7cc4ff, 0 0 18px -2px #7cc4ff;
+    z-index:4;
+  }
+  .cell.target{ animation:targetpulse 1.1s ease-in-out infinite; z-index:2; }
+  @keyframes targetpulse{
+    0%,100%{ box-shadow:inset 0 0 0 2px rgba(245,181,68,.35); }
+    50%    { box-shadow:inset 0 0 0 2px rgba(245,181,68,.95), 0 0 12px -2px var(--amber); }
+  }
+
+  @keyframes pop{
+    0%{transform:scale(.7);}
+    55%{transform:scale(1.12);}
+    100%{transform:scale(1);}
+  }
+
+  /* ---------- Sidebar ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:18px;
+  }
+  .panel h2{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .panel h2::before{
+    content:"";
+    width:7px; height:7px;
+    background:var(--amber);
+    border-radius:2px;
+    transform:rotate(45deg);
+  }
+
+  /* Controls */
+  .controls{display:flex; flex-direction:column; gap:12px;}
+  .btn-row{display:flex; gap:8px;}
+  button{
+    font-family:"Oswald", sans-serif;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-size:15px;
+    color:var(--text);
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:11px 14px;
+    cursor:pointer;
+    flex:1;
+    transition:transform .08s ease, background-color .15s, border-color .15s;
+  }
+  button:hover{background:#22314a; border-color:#3a4d6b;}
+  button:active{transform:translateY(1px);}
+  button:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  button.primary{
+    background:var(--amber);
+    color:#1a1205;
+    border-color:var(--amber);
+  }
+  button.primary:hover{background:#ffc65e;}
+  button.ghost{flex:0 0 auto;}
+
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:flex; justify-content:space-between;
+  }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    height:5px; border-radius:4px;
+    background:var(--line);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:16px; height:16px; border-radius:50%;
+    background:var(--amber); cursor:pointer;
+    border:2px solid var(--ink);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px; height:16px; border-radius:50%;
+    background:var(--amber); cursor:pointer; border:2px solid var(--ink);
+  }
+  select{
+    font-family:"Space Grotesk", sans-serif;
+    background:var(--panel-2); color:var(--text);
+    border:1px solid var(--line); border-radius:8px;
+    padding:9px 10px; font-size:14px;
+  }
+
+  /* Leaderboard */
+  .rank{display:flex; flex-direction:column; gap:9px;}
+  .rank-row{display:flex; align-items:center; gap:10px;}
+  .rank-flag{font-size:20px; width:24px; text-align:center; line-height:1;}
+  .rank-bar{
+    flex:1; height:22px;
+    background:var(--panel-2);
+    border-radius:6px; overflow:hidden;
+    position:relative;
+  }
+  .rank-fill{
+    height:100%;
+    border-radius:6px;
+    transition:width .3s ease;
+    min-width:3px;
+  }
+  .rank-name{
+    position:absolute; left:9px; top:0; bottom:0;
+    display:flex; align-items:center;
+    font-size:12.5px; color:#f4f7fb;
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+    white-space:nowrap;
+  }
+  .rank-count{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:13px; color:var(--muted);
+    width:26px; text-align:right;
+  }
+  .rank-more{font-size:12px; color:var(--muted); font-family:"IBM Plex Mono",monospace;}
+
+  /* Log */
+  .log{
+    display:flex; flex-direction:column; gap:0;
+    font-size:13.5px;
+    max-height:230px; overflow:hidden;
+  }
+  .log-item{
+    padding:8px 0;
+    border-bottom:1px solid var(--line-soft);
+    display:flex; gap:8px; align-items:center;
+    animation:slidein .3s ease;
+  }
+  .log-item .log-txt{flex:1; min-width:0;}
+  .log-item .score{
+    font-family:"IBM Plex Mono", monospace;
+    font-weight:600; font-size:14px;
+    color:var(--gold); white-space:nowrap;
+  }
+  .log-item .note{
+    font-size:9px; letter-spacing:.05em;
+    color:var(--muted); margin-left:3px;
+    vertical-align:super; text-transform:uppercase;
+  }
+  .log-item:last-child{border-bottom:none;}
+  .log-item .lf{font-size:16px;}
+  .log-item .arrow{color:var(--muted);}
+  .log-item .loser{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--red);}
+  .log-empty{color:var(--muted); font-size:13px; font-style:italic;}
+  @keyframes slidein{from{opacity:0; transform:translateX(-6px);} to{opacity:1; transform:none;}}
+
+  /* Victory overlay */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(7,11,18,.86);
+    backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity .4s ease;
+    z-index:20; padding:20px;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .victory{
+    text-align:center;
+    background:linear-gradient(180deg, #17223a, #101725);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:40px clamp(24px,5vw,54px);
+    max-width:440px;
+    box-shadow:0 40px 90px -30px #000;
+    animation:rise .5s ease;
+  }
+  @keyframes rise{from{transform:translateY(20px); opacity:0;} to{transform:none; opacity:1;}}
+  .victory .champ{font-size:clamp(72px, 18vw, 108px); line-height:1; filter:drop-shadow(0 6px 16px rgba(0,0,0,.5));}
+  .victory .kicker{
+    font-family:"IBM Plex Mono", monospace;
+    letter-spacing:.3em; text-transform:uppercase;
+    font-size:12px; color:var(--gold); margin:18px 0 6px;
+  }
+  .victory h3{
+    font-family:"Oswald", sans-serif; text-transform:uppercase;
+    font-size:clamp(30px,7vw,46px); margin:0; line-height:1;
+  }
+  .victory p{color:var(--muted); margin:14px 0 24px; font-size:15px;}
+  .victory button{max-width:220px; margin:0 auto;}
+
+  .hint{
+    margin:12px 2px 2px;
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12.5px;
+    letter-spacing:.02em;
+    color:var(--muted);
+    text-align:center;
+    transition:color .2s;
+    min-height:1.2em;
+  }
+  .hint.active{color:var(--amber);}
+
+  button:disabled{opacity:.4; cursor:not-allowed;}
+
+  /* segmented toggle: Simulado / Manual */
+  .segment{ display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .seg-btn{
+    flex:1; border:none; border-radius:0; background:var(--panel-2);
+    font-family:"Oswald", sans-serif; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em; font-size:13px;
+    color:var(--muted); padding:9px 8px; cursor:pointer; transition:background-color .15s, color .15s;
+  }
+  .seg-btn + .seg-btn{ border-left:1px solid var(--line); }
+  .seg-btn:hover{ background:#22314a; }
+  .seg-btn.active{ background:var(--amber); color:#1a1205; }
+  .seg-btn.active:hover{ background:#ffc65e; }
+
+  /* winner chooser (manual) */
+  .chooser{
+    display:flex; flex-wrap:wrap; gap:8px;
+    align-items:center; justify-content:center;
+    margin-top:12px;
+  }
+  .chooser-q{
+    width:100%; text-align:center; margin-bottom:2px;
+    font-family:"IBM Plex Mono", monospace; font-size:12px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--amber);
+  }
+  .choice{
+    font-family:"Space Grotesk", sans-serif; font-weight:600; font-size:15px;
+    background:var(--panel-2); color:var(--text);
+    border:1px solid var(--line); border-radius:9px;
+    padding:10px 16px; cursor:pointer;
+    transition:transform .08s, background-color .15s, border-color .15s;
+  }
+  .choice:hover{ background:#22314a; border-color:#3a4d6b; transform:translateY(-1px); }
+  .choice:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+  .choice.cancel{ padding:10px 13px; color:var(--muted); }
+  .score.manual{ color:var(--muted); }
+
+  /* entrada de placar (modo manual) */
+  .score-entry{ width:100%; max-width:340px; display:flex; flex-direction:column; gap:8px; }
+  .team-row{
+    display:flex; align-items:center; gap:10px;
+    background:var(--panel-2); border:1px solid var(--line);
+    border-radius:9px; padding:8px 10px;
+  }
+  .team-row .cflag{ font-size:22px; line-height:1; }
+  .team-row .cname{ flex:1; font-size:14px; font-weight:500; }
+  .goals{
+    width:56px; text-align:center;
+    font-family:"IBM Plex Mono", monospace; font-weight:600; font-size:18px;
+    color:var(--text); background:var(--ink);
+    border:1px solid var(--line); border-radius:8px; padding:7px 4px;
+    -moz-appearance:textfield;
+  }
+  .goals::-webkit-outer-spin-button, .goals::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .goals:focus{ outline:2px solid var(--amber); outline-offset:1px; }
+  .chooser-actions{ display:flex; gap:8px; justify-content:center; }
+  .choice.confirm{ background:var(--amber); color:#1a1205; border-color:var(--amber); }
+  .choice.confirm:hover{ background:#ffc65e; }
+  .chooser-msg{
+    width:100%; text-align:center; min-height:1.1em;
+    font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--muted);
+  }
+  .penalty{
+    display:flex; flex-wrap:wrap; gap:8px;
+    justify-content:center; align-items:center; width:100%;
+  }
+  .pen-q{
+    width:100%; text-align:center;
+    font-family:"IBM Plex Mono", monospace; font-size:12px;
+    letter-spacing:.08em; color:var(--amber);
+  }
+  .choice.pen{ background:var(--panel-2); }
+
+  footer{
+    margin-top:26px; text-align:center;
+    color:var(--muted); font-size:12px;
+    font-family:"IBM Plex Mono", monospace; letter-spacing:.06em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;}
+    .cell .flag, .cell{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="eyebrow">Acorda, que hoje tem</span>
+      <h1>Copa do Mundo<span>.</span></h1>
+      <p class="tagline">Cada partida é um jogo de futebol. Quem vence leva todo o território colado do perdedor — até uma só bandeira ficar com o mapa inteiro.</p>
+    </div>
+    <div class="counter">
+      <b id="battleCount">0</b>
+      <small>Jogos</small>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- MAP -->
+    <div class="board-shell">
+      <div class="board" id="board"></div>
+      <div class="chooser" id="chooser" hidden></div>
+      <p class="hint" id="hint">Clique num país e depois num vizinho para jogar a partida.</p>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="panel">
+        <h2>Comando</h2>
+        <div class="controls">
+          <div class="btn-row">
+            <button class="primary" id="playBtn">▶ Iniciar</button>
+            <button id="stepBtn">⏭ Passo</button>
+          </div>
+          <div class="field">
+            <label>Resultado dos jogos</label>
+            <div class="segment" id="resultMode">
+              <button class="seg-btn active" data-mode="sim">Simulado</button>
+              <button class="seg-btn" data-mode="manual">Eu escolho</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Velocidade <span id="speedLabel">normal</span></label>
+            <input type="range" id="speed" min="1" max="10" value="6">
+          </div>
+          <div class="field">
+            <label>Tamanho do mapa</label>
+            <select id="size">
+              <optgroup label="Aleatório (bandeiras sorteadas)">
+                <option value="rand24">Pequeno · 24 países</option>
+                <option value="rand48" selected>Médio · 48 países</option>
+                <option value="rand70">Grande · 70 países</option>
+              </optgroup>
+              <optgroup label="Copa do Mundo">
+                <option value="wc1994">Copa de 1994 · 24 seleções</option>
+                <option value="wc2002">Copa de 2002 · 32 seleções</option>
+                <option value="wc2026">Copa de 2026 · 48 seleções</option>
+              </optgroup>
+            </select>
+          </div>
+          <button id="resetBtn">↺ Novo mapa</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Classificação</h2>
+        <div class="rank" id="rank"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Últimos jogos</h2>
+        <div class="log" id="log"><span class="log-empty">Nenhum jogo ainda.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>HTML · CSS · JavaScript puro — roda em qualquer site estático</footer>
+</div>
+
+<!-- Victory -->
+<div class="overlay" id="overlay">
+  <div class="victory">
+    <div class="champ" id="champFlag">🏳️</div>
+    <div class="kicker">Campeão do mundo</div>
+    <h3 id="champName">—</h3>
+    <p id="champStats"></p>
+    <button class="primary" id="againBtn">Jogar de novo</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Bandeira a partir do código ISO (subdivisões tratadas à parte) ---------- */
+const SUBDIVISIONS = { ENG: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+                       SCT: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" };
+const flagOf = code => SUBDIVISIONS[code] ||
+  String.fromCodePoint(...[...code].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+
+/* ---------- Países: código ISO -> [nome, força] ---------- */
+const WORLD = {
+  BR:["Brasil",9], AR:["Argentina",9], FR:["França",9], ES:["Espanha",9],
+  DE:["Alemanha",8], PT:["Portugal",8], NL:["Holanda",8], IT:["Itália",8],
+  BE:["Bélgica",8], ENG:["Inglaterra",8],
+  HR:["Croácia",7], CO:["Colômbia",7], UY:["Uruguai",7], MA:["Marrocos",7], RU:["Rússia",7],
+  MX:["México",6], US:["Estados Unidos",6], CA:["Canadá",6], JP:["Japão",6], KR:["Coreia do Sul",6],
+  SN:["Senegal",6], DK:["Dinamarca",6], CH:["Suíça",6], SE:["Suécia",6], TR:["Turquia",6],
+  AT:["Áustria",6], NO:["Noruega",6], RS:["Sérvia",6], UA:["Ucrânia",6], NG:["Nigéria",6], CL:["Chile",6],
+  EG:["Egito",5], CI:["Costa do Marfim",5], DZ:["Argélia",5], GH:["Gana",5], CM:["Camarões",5],
+  EC:["Equador",5], PY:["Paraguai",5], PE:["Peru",5], ZA:["África do Sul",5], IR:["Irã",5],
+  AU:["Austrália",5], PL:["Polônia",5], CZ:["Tchéquia",5], SCT:["Escócia",5], RO:["Romênia",5],
+  GR:["Grécia",5], IE:["Irlanda",5], HU:["Hungria",5], SK:["Eslováquia",5], CD:["RD Congo",5], BA:["Bósnia e Herzegovina",5],
+  VE:["Venezuela",4], SI:["Eslovênia",4], IS:["Islândia",4], FI:["Finlândia",4], GE:["Geórgia",4],
+  IL:["Israel",4], SA:["Arábia Saudita",4], QA:["Catar",4], IQ:["Iraque",4], UZ:["Uzbequistão",4],
+  CV:["Cabo Verde",4], PA:["Panamá",4], CR:["Costa Rica",4], TN:["Tunísia",4], JM:["Jamaica",4],
+  AE:["Emirados Árabes",4], IN:["Índia",4], TH:["Tailândia",4], VN:["Vietnã",4], ID:["Indonésia",4],
+  ML:["Mali",4], BG:["Bulgária",4], NZ:["Nova Zelândia",4],
+  KE:["Quênia",3], ET:["Etiópia",3], LY:["Líbia",3], GA:["Gabão",3], CG:["Congo",3], AO:["Angola",3],
+  MZ:["Moçambique",3], ZM:["Zâmbia",3], ZW:["Zimbábue",3], BO:["Bolívia",3], CN:["China",3],
+  GT:["Guatemala",3], HN:["Honduras",3], TT:["Trinidad e Tobago",3], JO:["Jordânia",3], CW:["Curaçao",3],
+  HT:["Haiti",3], SG:["Singapura",3], PH:["Filipinas",3], MY:["Malásia",3], PK:["Paquistão",3],
+  BD:["Bangladesh",3], KW:["Kuwait",3], OM:["Omã",3], BH:["Bahrein",3], LB:["Líbano",3], SY:["Síria",3],
+  SV:["El Salvador",2], DO:["Rep. Dominicana",2]
+};
+
+/* ---------- Elencos das Copas do Mundo ---------- */
+const WC1994 = ["US","CH","CO","RO","BR","RU","CM","SE","DE","BO","ES","KR",
+                "AR","GR","NG","BG","IT","IE","NO","MX","BE","MA","NL","SA"];
+const WC2002 = ["FR","SN","UY","DK","ES","SI","PY","ZA","BR","TR","CN","CR",
+                "KR","PL","US","PT","DE","IE","CM","SA","AR","NG","ENG","SE",
+                "IT","EC","HR","MX","JP","BE","RU","TN"];
+const WC2026 = ["MX","ZA","KR","CZ","CA","BA","QA","CH","BR","MA","HT","SCT",
+                "US","PY","AU","TR","DE","CW","CI","EC","NL","JP","SE","TN",
+                "BE","EG","IR","NZ","ES","CV","SA","UY","FR","SN","IQ","NO",
+                "AR","DZ","AT","JO","PT","CD","UZ","CO","ENG","HR","GH","PA"];
+
+/* ---------- Modos de mapa (grade dimensionada para caber os participantes) ---------- */
+const MODES = {
+  rand24: { cols:6,  rows:4, type:"random" },
+  rand48: { cols:8,  rows:6, type:"random" },
+  rand70: { cols:10, rows:7, type:"random" },
+  wc1994: { cols:6,  rows:4, type:"preset", teams: WC1994 },
+  wc2002: { cols:8,  rows:4, type:"preset", teams: WC2002 },
+  wc2026: { cols:8,  rows:6, type:"preset", teams: WC2026 }
+};
+
+/* pool de sorteio: todos os países (exceto subdivisões, cuja bandeira nem todo sistema mostra) */
+const RANDOM_POOL = Object.keys(WORLD).filter(c => !SUBDIVISIONS[c]);
+
+let COUNTRIES = [];   // participantes desta partida (recriado a cada mapa)
+
+/* ---------- Estado ---------- */
+let COLS = 8, ROWS = 6;
+let owner = [];        // índice do país dono de cada célula
+let cellEls = [];      // elementos DOM
+let battles = 0;
+let running = false;
+let timer = null;
+let busy = false;      // evita sobreposição de animação
+let selected = null;   // célula atacante escolhida pelo jogador
+let manualResult = false; // no modo manual, o jogador escolhe o vencedor
+let pending = null;    // par {aCell,dCell} aguardando escolha do vencedor
+
+const boardEl = document.getElementById("board");
+const rankEl  = document.getElementById("rank");
+const logEl   = document.getElementById("log");
+const countEl = document.getElementById("battleCount");
+const overlay = document.getElementById("overlay");
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const shuffle = arr => { for (let i = arr.length-1; i>0; i--){ const j=(Math.random()*(i+1))|0; [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; };
+
+/* sorteia gols com base na força (distribuição de Poisson) */
+function poisson(lambda){
+  const L = Math.exp(-lambda);
+  let k = 0, p = 1;
+  do { k++; p *= Math.random(); } while (p > L);
+  return k - 1;
+}
+
+/* joga uma partida de futebol; empate força nova partida (e, no limite, pênaltis) */
+function playMatch(powerA, powerB){
+  const total = powerA + powerB;
+  const lambdaA = 0.55 + 2.3 * (powerA / total);
+  const lambdaB = 0.55 + 2.3 * (powerB / total);
+  let ga, gb, replays = -1;
+  do { ga = poisson(lambdaA); gb = poisson(lambdaB); replays++; }
+  while (ga === gb && replays < 8);
+
+  let penalties = false;
+  if (ga === gb){                       // ainda empatado -> decide nos pênaltis
+    penalties = true;
+    if (Math.random() < powerA / total) ga++; else gb++;
+  }
+  return { ga, gb, replays, penalties };
+}
+
+/* todas as células "coladas" do mesmo dono, a partir de uma célula */
+function floodRegion(start, ownerId){
+  const seen = new Set([start]);
+  const stack = [start];
+  while (stack.length){
+    const c = stack.pop();
+    for (const n of neighbors(c))
+      if (!seen.has(n) && owner[n] === ownerId){ seen.add(n); stack.push(n); }
+  }
+  return [...seen];
+}
+
+/* ---------- Montagem do mapa ---------- */
+function build(){
+  stop();
+  busy = false;
+  selected = null;
+  pending = null;
+  hideChooser();
+  battles = 0;
+  countEl.textContent = "0";
+  overlay.classList.remove("show");
+  logEl.innerHTML = '<span class="log-empty">Nenhum jogo ainda.</span>';
+
+  const mode = MODES[document.getElementById("size").value];
+  COLS = mode.cols; ROWS = mode.rows;
+  const total = COLS * ROWS;
+
+  // define os participantes: elenco fixo da Copa ou sorteio de bandeiras
+  let codes;
+  if (mode.type === "preset"){
+    codes = mode.teams.slice();
+  } else {
+    const pool = shuffle(RANDOM_POOL.slice());
+    codes = [];
+    for (let i = 0; i < total; i++) codes.push(pool[i % pool.length]);
+  }
+
+  // monta a lista de países desta partida (bandeira, nome, força, cor)
+  COUNTRIES = codes.map((code, i) => ({
+    flag: flagOf(code),
+    name: WORLD[code][0],
+    power: WORLD[code][1],
+    color: `hsl(${Math.round((i * 137.5) % 360)} 52% 40%)`
+  }));
+
+  // um país por célula, posições embaralhadas
+  owner = shuffle(COUNTRIES.map((_, i) => i));
+
+  boardEl.style.setProperty("--cols", COLS);
+  boardEl.innerHTML = "";
+  cellEls = [];
+  for (let i = 0; i < total; i++){
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.tabIndex = 0;
+    div.innerHTML = '<span class="flag"></span>';
+    div.addEventListener("click", () => onCellClick(i));
+    div.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); onCellClick(i); }
+    });
+    boardEl.appendChild(div);
+    cellEls.push(div);
+    paint(i);
+  }
+  renderRank();
+}
+
+function paint(i){
+  const c = COUNTRIES[owner[i]];
+  const cell = cellEls[i];
+  cell.style.setProperty("--c", c.color);
+  cell.querySelector(".flag").textContent = c.flag;
+}
+
+/* vizinhos ortogonais */
+function neighbors(i){
+  const r = (i / COLS) | 0, c = i % COLS, out = [];
+  if (r > 0)        out.push(i - COLS);
+  if (r < ROWS - 1) out.push(i + COLS);
+  if (c > 0)        out.push(i - 1);
+  if (c < COLS - 1) out.push(i + 1);
+  return out;
+}
+
+/* todos os pares (atacante, defensor) de donos diferentes */
+function frontline(){
+  const pairs = [];
+  for (let i = 0; i < owner.length; i++)
+    for (const n of neighbors(i))
+      if (owner[n] !== owner[i]) pairs.push([i, n]);
+  return pairs;
+}
+
+/* ---------- Joga uma partida entre duas células ---------- */
+function play(aCell, dCell){
+  const aOwner = owner[aCell], dOwner = owner[dCell];
+  const A = COUNTRIES[aOwner], D = COUNTRIES[dOwner];
+
+  const match = playMatch(A.power, D.power);
+  const attackerWins = match.ga > match.gb;
+
+  const winner    = attackerWins ? aOwner : dOwner;
+  const loser     = attackerWins ? dOwner : aOwner;
+  const loserCell = attackerWins ? dCell : aCell;   // ponto de partida da região
+
+  battles++;
+  countEl.textContent = battles;
+
+  const region = floodRegion(loserCell, loser);     // toda a "mancha" colada do perdedor
+  animateMatch(aCell, dCell, region, winner);
+  addLog(winner, loser, match, attackerWins);
+}
+
+/* ---------- Jogo automático (aleatório na fronteira) ---------- */
+function step(){
+  if (busy) return;
+  const pairs = frontline();
+  if (pairs.length === 0){ win(); return; }
+  const [aCell, dCell] = pairs[(Math.random() * pairs.length) | 0];
+  play(aCell, dCell);
+}
+
+/* ---------- Jogo escolhido pelo jogador (cliques) ---------- */
+function onCellClick(i){
+  if (busy || pending) return;
+  if (running) stop();                 // clicar assume o controle manual
+
+  // primeira escolha: define o atacante
+  if (selected === null){ selectCell(i); return; }
+
+  // clicou de novo no mesmo país escolhido -> cancela
+  if (i === selected){ clearSelection(); return; }
+
+  const isNeighbor = neighbors(selected).includes(i);
+  const enemy = owner[i] !== owner[selected];
+
+  if (isNeighbor && enemy){            // vizinho adversário -> confronto entre os dois
+    const attacker = selected;
+    if (manualResult){
+      openChooser(attacker, i);        // jogador decide quem venceu
+    } else {
+      clearSelection();
+      play(attacker, i);               // resultado simulado
+    }
+  } else {                             // qualquer outro clique -> troca de atacante
+    selectCell(i);
+  }
+}
+
+function selectCell(i){
+  clearSelection();
+  selected = i;
+  cellEls[i].classList.add("selected");
+  let hasTarget = false;
+  for (const n of neighbors(i)){
+    if (owner[n] !== owner[i]){ cellEls[n].classList.add("target"); hasTarget = true; }
+  }
+  const c = COUNTRIES[owner[i]];
+  const verb = manualResult ? "para escolher o vencedor." : "para jogar a partida.";
+  setHint(hasTarget
+    ? `${c.flag} ${c.name} selecionado — clique num vizinho destacado ${verb}`
+    : `${c.flag} ${c.name} não faz fronteira com adversários. Escolha outro país.`, true);
+}
+
+function clearSelection(){
+  if (selected !== null) cellEls[selected].classList.remove("selected");
+  cellEls.forEach(el => el.classList.remove("target"));
+  selected = null;
+  setHint(defaultHint(), false);
+}
+
+function defaultHint(){
+  return manualResult
+    ? "Modo manual: clique em dois países vizinhos e depois clique em quem venceu."
+    : "Clique num país e depois num vizinho para jogar a partida.";
+}
+
+/* ---------- Entrada de placar (modo manual) ---------- */
+function openChooser(aCell, dCell){
+  // tira destaques de seleção, marca os dois combatentes
+  if (selected !== null) cellEls[selected].classList.remove("selected");
+  cellEls.forEach(el => el.classList.remove("target"));
+  selected = null;
+  pending = { aCell, dCell };
+  cellEls[aCell].classList.add("attacker");
+  cellEls[dCell].classList.add("defender");
+
+  const A = COUNTRIES[owner[aCell]], D = COUNTRIES[owner[dCell]];
+  const ch = document.getElementById("chooser");
+  ch.innerHTML =
+    `<span class="chooser-q">Digite o placar</span>
+     <div class="score-entry">
+       <div class="team-row">
+         <span class="cflag">${A.flag}</span><span class="cname">${A.name}</span>
+         <input class="goals" id="goalsA" type="number" min="0" max="99" value="0" inputmode="numeric">
+       </div>
+       <div class="team-row">
+         <span class="cflag">${D.flag}</span><span class="cname">${D.name}</span>
+         <input class="goals" id="goalsB" type="number" min="0" max="99" value="0" inputmode="numeric">
+       </div>
+     </div>
+     <div class="chooser-actions">
+       <button class="choice confirm" id="confirmScore" disabled>Confirmar</button>
+       <button class="choice cancel" id="cancelScore" title="cancelar">✕</button>
+     </div>
+     <div class="penalty" id="penalty" hidden>
+       <span class="pen-q">Empate — quem vence nos pênaltis?</span>
+       <button class="choice pen" id="penA">${A.flag} ${A.name}</button>
+       <button class="choice pen" id="penB">${D.flag} ${D.name}</button>
+     </div>
+     <span class="chooser-msg" id="chooserMsg"></span>`;
+  ch.hidden = false;
+
+  const gA = document.getElementById("goalsA");
+  const gB = document.getElementById("goalsB");
+  const confirm = () => { if (!document.getElementById("confirmScore").disabled) confirmScore(); };
+  [gA, gB].forEach(inp => {
+    inp.addEventListener("input", updateChooserState);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); confirm(); } });
+  });
+  document.getElementById("confirmScore").onclick = confirmScore;
+  document.getElementById("cancelScore").onclick = cancelChoice;
+  document.getElementById("penA").onclick = () => resolvePenalty(aCell);
+  document.getElementById("penB").onclick = () => resolvePenalty(dCell);
+
+  updateChooserState();
+  setHint(`${A.flag} ${A.name} × ${D.flag} ${D.name} — digite o placar.`, true);
+  gA.focus(); gA.select();
+}
+
+function clampGoals(v){
+  let n = parseInt(v, 10);
+  if (isNaN(n) || n < 0) n = 0;
+  if (n > 99) n = 99;
+  return n;
+}
+
+function updateChooserState(){
+  if (!pending) return;
+  const a = clampGoals(document.getElementById("goalsA").value);
+  const b = clampGoals(document.getElementById("goalsB").value);
+  const btn = document.getElementById("confirmScore");
+  const msg = document.getElementById("chooserMsg");
+  const pen = document.getElementById("penalty");
+  if (a === b){
+    btn.disabled = true;
+    pen.hidden = false;
+    msg.textContent = `Empate em ${a} a ${b} — decida nos pênaltis.`;
+  } else {
+    btn.disabled = false;
+    pen.hidden = true;
+    const A = COUNTRIES[owner[pending.aCell]], D = COUNTRIES[owner[pending.dCell]];
+    const win = a > b ? A : D;
+    msg.textContent = `${win.flag} ${win.name} vence por ${Math.max(a,b)} a ${Math.min(a,b)}.`;
+  }
+}
+
+function confirmScore(){
+  if (!pending) return;
+  const { aCell, dCell } = pending;
+  const ga = clampGoals(document.getElementById("goalsA").value);
+  const gb = clampGoals(document.getElementById("goalsB").value);
+  if (ga === gb) return;
+
+  const attackerWins = ga > gb;
+  const winner    = attackerWins ? owner[aCell] : owner[dCell];
+  const loser     = attackerWins ? owner[dCell] : owner[aCell];
+  const loserCell = attackerWins ? dCell : aCell;
+
+  hideChooser();
+  pending = null;
+  battles++;
+  countEl.textContent = battles;
+
+  const region = floodRegion(loserCell, loser);
+  animateMatch(aCell, dCell, region, winner);
+  addLog(winner, loser, { ga, gb, manual: true }, attackerWins);
+}
+
+/* decide um empate nos pênaltis (jogador escolhe quem passa) */
+function resolvePenalty(winnerCell){
+  if (!pending) return;
+  const { aCell, dCell } = pending;
+  const ga = clampGoals(document.getElementById("goalsA").value);
+  const gb = clampGoals(document.getElementById("goalsB").value);
+  if (ga !== gb) return;   // só vale em empate
+
+  const attackerWins = winnerCell === aCell;
+  const winner    = owner[winnerCell];
+  const loserCell = attackerWins ? dCell : aCell;
+  const loser     = owner[loserCell];
+
+  hideChooser();
+  pending = null;
+  battles++;
+  countEl.textContent = battles;
+
+  const region = floodRegion(loserCell, loser);
+  animateMatch(aCell, dCell, region, winner);
+  addLog(winner, loser, { ga, gb, penalties: true, manual: true }, attackerWins);
+}
+
+function cancelChoice(){
+  if (pending){
+    cellEls[pending.aCell].classList.remove("attacker");
+    cellEls[pending.dCell].classList.remove("defender");
+    pending = null;
+  }
+  hideChooser();
+  setHint(defaultHint(), false);
+}
+
+function hideChooser(){
+  const ch = document.getElementById("chooser");
+  ch.hidden = true;
+  ch.innerHTML = "";
+}
+
+/* Passo no modo manual: sorteia um confronto e pede o vencedor */
+function stepManual(){
+  const pairs = frontline();
+  if (pairs.length === 0){ win(); return; }
+  const [aCell, dCell] = pairs[(Math.random() * pairs.length) | 0];
+  openChooser(aCell, dCell);
+}
+
+function setResultMode(mode){
+  manualResult = (mode === "manual");
+  document.querySelectorAll("#resultMode .seg-btn")
+    .forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.getElementById("playBtn").disabled = manualResult;  // sem autoplay no manual
+  document.getElementById("speed").disabled = manualResult;
+  if (manualResult) stop();
+  clearSelection();
+  cancelChoice();
+}
+
+function setHint(text, active){
+  const h = document.getElementById("hint");
+  h.textContent = text;
+  h.classList.toggle("active", !!active);
+}
+
+function animateMatch(aCell, dCell, region, winner){
+  busy = true;
+  cellEls[aCell].classList.add("attacker");
+  cellEls[dCell].classList.add("defender");
+  region.forEach(i => cellEls[i].classList.add("flip"));
+
+  setTimeout(() => {
+    region.forEach(i => { owner[i] = winner; paint(i); });
+  }, 150);
+
+  setTimeout(() => {
+    cellEls[aCell].classList.remove("attacker");
+    cellEls[dCell].classList.remove("defender");
+    region.forEach(i => {
+      cellEls[i].classList.remove("flip");
+      cellEls[i].classList.add("won");
+      setTimeout(() => cellEls[i].classList.remove("won"), 400);
+    });
+    renderRank();
+    busy = false;
+    if (uniqueOwners() === 1) win();
+  }, 320);
+}
+
+function uniqueOwners(){ return new Set(owner).size; }
+
+/* ---------- Placar de domínio ---------- */
+function renderRank(){
+  const tally = {};
+  owner.forEach(o => tally[o] = (tally[o] || 0) + 1);
+  const rows = Object.entries(tally)
+    .map(([id, n]) => ({ id: +id, n }))
+    .sort((a, b) => b.n - a.n);
+
+  const max = rows[0]?.n || 1;
+  const top = rows.slice(0, 8);
+  rankEl.innerHTML = "";
+  for (const row of top){
+    const c = COUNTRIES[row.id];
+    const el = document.createElement("div");
+    el.className = "rank-row";
+    el.innerHTML = `
+      <span class="rank-flag">${c.flag}</span>
+      <div class="rank-bar">
+        <div class="rank-fill" style="width:${(row.n/max*100)}%; background:${c.color}"></div>
+        <span class="rank-name">${c.name}</span>
+      </div>
+      <span class="rank-count">${row.n}</span>`;
+    rankEl.appendChild(el);
+  }
+  if (rows.length > 8){
+    const more = document.createElement("div");
+    more.className = "rank-more";
+    more.textContent = `+ ${rows.length - 8} países ainda em jogo`;
+    rankEl.appendChild(more);
+  }
+}
+
+/* ---------- Log ---------- */
+function addLog(winnerId, loserId, match, attackerWins){
+  if (logEl.querySelector(".log-empty")) logEl.innerHTML = "";
+  const w = COUNTRIES[winnerId], l = COUNTRIES[loserId];
+  const wGoals = match ? (attackerWins ? match.ga : match.gb) : null;
+  const lGoals = match ? (attackerWins ? match.gb : match.ga) : null;
+
+  let note = "";
+  if (match && match.penalties)       note = '<span class="note" title="decidido nos pênaltis">pên</span>';
+  else if (match && match.manual)     note = '<span class="note" title="placar digitado">✎</span>';
+  else if (match && match.replays>0)  note = '<span class="note" title="após empate">↻</span>';
+
+  const scoreHtml = match
+    ? `<span class="score">${wGoals}–${lGoals}${note}</span>`
+    : `<span class="score manual" title="resultado escolhido">✔</span>`;
+
+  const item = document.createElement("div");
+  item.className = "log-item";
+  item.innerHTML = `<span class="lf">${w.flag}</span>
+    <span class="log-txt"><b>${w.name}</b> <span class="arrow">ganhou de</span>
+    <span class="loser">${l.flag} ${l.name}</span></span>
+    ${scoreHtml}`;
+  logEl.prepend(item);
+  while (logEl.children.length > 10) logEl.lastChild.remove();
+}
+
+/* ---------- Vitória ---------- */
+function win(){
+  stop();
+  const champ = COUNTRIES[owner[0]];
+  document.getElementById("champFlag").textContent = champ.flag;
+  document.getElementById("champName").textContent = champ.name;
+  document.getElementById("champStats").textContent =
+    `Levou todos os ${owner.length} territórios em ${battles} jogos.`;
+  overlay.classList.add("show");
+}
+
+/* ---------- Loop / controles ---------- */
+const speeds = [900, 620, 440, 320, 230, 160, 110, 75, 45, 25]; // ms por jogo
+function currentDelay(){ return speeds[+document.getElementById("speed").value - 1]; }
+
+function loop(){
+  if (!running) return;
+  if (!busy) step();
+  timer = setTimeout(loop, currentDelay());
+}
+function startAuto(){
+  if (manualResult) return;
+  if (uniqueOwners() === 1) return;
+  clearSelection();
+  running = true;
+  document.getElementById("playBtn").innerHTML = "⏸ Pausar";
+  loop();
+}
+function stop(){
+  running = false;
+  clearTimeout(timer);
+  document.getElementById("playBtn").innerHTML = "▶ Iniciar";
+}
+
+/* ---------- Eventos ---------- */
+document.getElementById("playBtn").onclick = () => running ? stop() : startAuto();
+document.getElementById("stepBtn").onclick = () => {
+  if (busy || pending) return;
+  stop();
+  if (manualResult) stepManual(); else step();
+};
+document.getElementById("resetBtn").onclick = build;
+document.getElementById("againBtn").onclick = () => { overlay.classList.remove("show"); build(); };
+
+const speedLabels = ["muito lenta","lenta","calma","normal","ágil","rápida","veloz","turbo","insana","relâmpago"];
+document.getElementById("speed").oninput = e => {
+  document.getElementById("speedLabel").textContent = speedLabels[+e.target.value - 1];
+};
+
+document.querySelectorAll("#resultMode .seg-btn").forEach(b => {
+  b.onclick = () => setResultMode(b.dataset.mode);
+});
+
+document.getElementById("size").onchange = build;
+
+/* ---------- Início ---------- */
+document.getElementById("speed").dispatchEvent(new Event("input"));
+build();
+</script>
+</body>
+</html>
