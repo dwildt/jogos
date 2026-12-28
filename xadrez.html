@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Relógio de Xadrez</title>
+<style>
+  :root { --b:#000; --w:#fff; --g:#8a8a8a; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; background:var(--b); color:var(--w); overflow:hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    touch-action:manipulation; user-select:none; -webkit-user-select:none; overscroll-behavior:none; }
+  .hidden { display:none !important; }
+  button { font:inherit; cursor:pointer; }
+
+  /* ---------- Configuração ---------- */
+  #setup { height:100%; overflow-y:auto; display:flex; flex-direction:column;
+    padding: calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 20px)
+             calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 20px);
+    max-width:520px; margin:0 auto; gap:22px; }
+  #setup h1 { font-size:26px; font-weight:800; letter-spacing:-.5px; display:flex; align-items:center; gap:10px; }
+  #setup h1 span { font-size:32px; }
+  .label { font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--g); margin-bottom:10px; font-weight:600; }
+  .presets { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .preset { background:transparent; color:var(--w); border:1.5px solid #333; border-radius:12px; padding:12px 4px; text-align:center; }
+  .preset b { display:block; font-size:18px; font-variant-numeric:tabular-nums; }
+  .preset small { font-size:11px; color:var(--g); }
+  .preset.on { background:var(--w); color:var(--b); border-color:var(--w); }
+  .preset.on small { color:#555; }
+
+  .player { border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .player.white { background:var(--w); color:var(--b); }
+  .player.black { background:#111; color:var(--w); border:1.5px solid #333; }
+  .player .head { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:17px; }
+  .row { display:flex; gap:10px; }
+  .field { flex:1; display:flex; flex-direction:column; gap:4px; }
+  .field span { font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:.6; font-weight:600; }
+  .stepper { display:flex; align-items:center; border-radius:10px; overflow:hidden; border:1.5px solid currentColor; }
+  .stepper button { width:40px; height:44px; background:transparent; color:inherit; border:none; font-size:22px; font-weight:600; }
+  .stepper input { flex:1; min-width:0; width:100%; height:44px; text-align:center; background:transparent; color:inherit;
+    border:none; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; -moz-appearance:textfield; outline:none; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+
+  .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:4px 2px; font-size:16px; }
+  .switch { width:52px; height:30px; border-radius:30px; background:#333; position:relative; border:none; transition:background .2s; flex-shrink:0; }
+  .switch::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--w); transition:transform .2s; }
+  .switch.on { background:var(--w); }
+  .switch.on::after { transform:translateX(22px); background:var(--b); }
+  .link { background:none; border:none; color:var(--g); text-decoration:underline; font-size:14px; }
+
+  #startBtn { margin-top:auto; background:var(--w); color:var(--b); border:none; border-radius:16px; padding:18px; font-size:19px; font-weight:800; letter-spacing:.3px; }
+  .hint { text-align:center; font-size:13px; color:var(--g); line-height:1.4; }
+
+  /* ---------- Relógio ---------- */
+  #clock { position:fixed; inset:0; display:flex; flex-direction:column; }
+  .side { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
+    transition: opacity .15s; touch-action:manipulation; }
+  .side.white { background:var(--w); color:var(--b); }
+  .side.black { background:var(--b); color:var(--w); }
+  #sideBlack { transform:rotate(180deg); padding-bottom:env(safe-area-inset-top); }
+  #sideWhite { padding-bottom:env(safe-area-inset-bottom); }
+  .time { font-size:min(26vw, 17vh); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.04em; line-height:1; transition:opacity .15s; }
+  .time .tenth { font-size:.45em; letter-spacing:0; }
+  .meta { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:space-between; padding:0 22px;
+    font-size:14px; font-weight:600; opacity:.55; text-transform:uppercase; letter-spacing:1px; }
+  .status { margin-top:14px; font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:2px; height:20px; opacity:.6; }
+  .side.idle .time { opacity:.3; }
+  .side.active .status { opacity:1; }
+  .side.white.active { box-shadow: inset 0 0 0 10px #000; }
+  .side.black.active { box-shadow: inset 0 0 0 10px #fff; }
+  .side.flag { animation: flash .5s steps(1) infinite; }
+  @keyframes flash { 50% { filter:invert(1); } }
+
+  #bar { height:64px; background:#1a1a1a; display:flex; align-items:center; justify-content:center; gap:14px; z-index:2;
+    border-top:1px solid #333; border-bottom:1px solid #333; }
+  #bar button { width:48px; height:48px; border-radius:50%; border:1.5px solid #555; background:var(--b); color:var(--w);
+    display:flex; align-items:center; justify-content:center; }
+  #bar button svg { width:22px; height:22px; }
+  #bar button.big { width:56px; height:56px; background:var(--w); color:var(--b); border-color:var(--w); }
+
+  /* ---------- Diálogo ---------- */
+  #dialog { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; z-index:10; padding:24px; }
+  #dialog .box { background:var(--w); color:var(--b); border-radius:18px; padding:22px; width:100%; max-width:340px; text-align:center; }
+  #dialog p { font-size:18px; font-weight:700; margin-bottom:18px; }
+  #dialog .btns { display:flex; gap:10px; }
+  #dialog .btns button { flex:1; padding:14px; border-radius:12px; font-size:16px; font-weight:700; border:2px solid var(--b); }
+  #dialog .no { background:var(--w); color:var(--b); }
+  #dialog .yes { background:var(--b); color:var(--w); }
+</style>
+</head>
+<body>
+
+<!-- ================= CONFIGURAÇÃO ================= -->
+<section id="setup">
+  <h1><span>♟</span> Relógio de Xadrez</h1>
+
+  <div>
+    <div class="label">Ritmos rápidos</div>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div>
+    <div class="label">Tempo de cada jogador</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="player white" data-p="w">
+        <div class="head"><span>♔ Brancas</span></div>
+        <div class="row">
+          <div class="field"><span>Minutos</span><div class="stepper"><button data-step="-1" data-f="min">−</button><input type="number" inputmode="numeric" data-f="min" min="0" max="599"><button data-step="1" data-f="min">+</button></div></div>
+          <div class="field"><span>Segundos</span><div class="stepper"><button data-step="-5" data-f="sec">−</button><input type="number" inputmode="numeric" data-f="sec" min="0" max="59"><button data-step="5" data-f="sec">+</button></div></div>
+        </div>
+        <div class="field"><span>Acréscimo por lance (seg)</span><div class="stepper"><button data-step="-1" data-f="inc">−</button><input type="number" inputmode="numeric" data-f="inc" min="0" max="120"><button data-step="1" data-f="inc">+</button></div></div>
+      </div>
+
+      <div class="player black" data-p="b">
+        <div class="head"><span>♚ Pretas</span></div>
+        <div class="row">
+          <div class="field"><span>Minutos</span><div class="stepper"><button data-step="-1" data-f="min">−</button><input type="number" inputmode="numeric" data-f="min" min="0" max="599"><button data-step="1" data-f="min">+</button></div></div>
+          <div class="field"><span>Segundos</span><div class="stepper"><button data-step="-5" data-f="sec">−</button><input type="number" inputmode="numeric" data-f="sec" min="0" max="59"><button data-step="5" data-f="sec">+</button></div></div>
+        </div>
+        <div class="field"><span>Acréscimo por lance (seg)</span><div class="stepper"><button data-step="-1" data-f="inc">−</button><input type="number" inputmode="numeric" data-f="inc" min="0" max="120"><button data-step="1" data-f="inc">+</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="toggle-row"><span>Mesmo tempo para os dois</span><button class="switch" id="swSame" aria-label="Mesmo tempo"></button></div>
+    <div class="toggle-row"><span>Som ao tocar</span><button class="switch" id="swSound" aria-label="Som"></button></div>
+    <div class="toggle-row"><span>Vibrar ao tocar</span><button class="switch" id="swVibe" aria-label="Vibrar"></button></div>
+  </div>
+
+  <button id="startBtn">Começar partida</button>
+  <p class="hint">As Pretas tocam na sua metade para iniciar o relógio das Brancas.<br>Depois de cada lance, toque na sua metade da tela.</p>
+</section>
+
+<!-- ================= RELÓGIO ================= -->
+<section id="clock" class="hidden">
+  <div class="side black idle" id="sideBlack" data-p="b">
+    <div class="time" id="tBlack">5:00</div>
+    <div class="status" id="sBlack"></div>
+    <div class="meta"><span>♚ Pretas</span><span id="mBlack">0 lances</span></div>
+  </div>
+
+  <div id="bar">
+    <button id="btnSettings" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg></button>
+    <button id="btnPause" class="big" aria-label="Pausar"><svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg id="icoPlay" class="hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button id="btnReset" aria-label="Reiniciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+  </div>
+
+  <div class="side white idle" id="sideWhite" data-p="w">
+    <div class="time" id="tWhite">5:00</div>
+    <div class="status" id="sWhite"></div>
+    <div class="meta"><span>♔ Brancas</span><span id="mWhite">0 lances</span></div>
+  </div>
+</section>
+
+<div id="dialog" class="hidden">
+  <div class="box">
+    <p id="dlgText"></p>
+    <div class="btns"><button class="no" id="dlgNo">Cancelar</button><button class="yes" id="dlgYes">Sim</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const PRESETS = [
+    { min:1,  sec:0, inc:0,  name:'Bullet' },
+    { min:3,  sec:0, inc:2,  name:'Blitz' },
+    { min:5,  sec:0, inc:0,  name:'Blitz' },
+    { min:10, sec:0, inc:0,  name:'Rápida' },
+    { min:15, sec:0, inc:10, name:'Rápida' },
+    { min:30, sec:0, inc:0,  name:'Clássica' },
+  ];
+
+  // ---------- Estado de configuração ----------
+  let cfg = { w:{min:5,sec:0,inc:0}, b:{min:5,sec:0,inc:0}, same:true, sound:true, vibe:true };
+  try { const s = JSON.parse(localStorage.getItem('chessclock-cfg')); if (s && s.w && s.b) cfg = Object.assign(cfg, s); } catch(e) {}
+  const save = () => { try { localStorage.setItem('chessclock-cfg', JSON.stringify(cfg)); } catch(e) {} };
+
+  const LIMITS = { min:[0,599], sec:[0,59], inc:[0,120] };
+  const clamp = (f, v) => Math.max(LIMITS[f][0], Math.min(LIMITS[f][1], isNaN(v) ? 0 : Math.round(v)));
+
+  function renderSetup() {
+    ['w','b'].forEach(p => {
+      document.querySelectorAll(`.player[data-p="${p}"] input`).forEach(inp => inp.value = cfg[p][inp.dataset.f]);
+    });
+    $('#swSame').classList.toggle('on', cfg.same);
+    $('#swSound').classList.toggle('on', cfg.sound);
+    $('#swVibe').classList.toggle('on', cfg.vibe);
+    document.querySelectorAll('.preset').forEach((el, i) => {
+      const pr = PRESETS[i];
+      const match = ['w','b'].every(p => cfg[p].min === pr.min && cfg[p].sec === pr.sec && cfg[p].inc === pr.inc);
+      el.classList.toggle('on', match);
+    });
+  }
+
+  function setField(p, f, v) {
+    cfg[p][f] = clamp(f, v);
+    if (cfg.same) cfg[p === 'w' ? 'b' : 'w'][f] = cfg[p][f];
+    save(); renderSetup();
+  }
+
+  // presets
+  const pc = $('#presets');
+  PRESETS.forEach(pr => {
+    const b = document.createElement('button');
+    b.className = 'preset';
+    b.innerHTML = `<b>${pr.min}${pr.inc ? ' | ' + pr.inc : ''}</b><small>${pr.name}</small>`;
+    b.onclick = () => { ['w','b'].forEach(p => cfg[p] = { min:pr.min, sec:pr.sec, inc:pr.inc }); cfg.same = true; save(); renderSetup(); };
+    pc.appendChild(b);
+  });
+
+  document.querySelectorAll('.player').forEach(card => {
+    const p = card.dataset.p;
+    card.querySelectorAll('button[data-step]').forEach(btn => {
+      btn.onclick = () => {
+        const f = btn.dataset.f, step = +btn.dataset.step;
+        let v = cfg[p][f] + step;
+        if (f === 'sec') { // segundos dão a volta nos minutos
+          if (v >= 60) { v -= 60; setField(p, 'min', cfg[p].min + 1); }
+          else if (v < 0 && cfg[p].min > 0) { v += 60; setField(p, 'min', cfg[p].min - 1); }
+        }
+        setField(p, f, v);
+      };
+    });
+    card.querySelectorAll('input').forEach(inp => {
+      inp.onchange = () => setField(p, inp.dataset.f, parseInt(inp.value, 10));
+      inp.onfocus = () => inp.select();
+    });
+  });
+
+  $('#swSame').onclick = () => { cfg.same = !cfg.same; if (cfg.same) cfg.b = { ...cfg.w }; save(); renderSetup(); };
+  $('#swSound').onclick = () => { cfg.sound = !cfg.sound; save(); renderSetup(); };
+  $('#swVibe').onclick = () => { cfg.vibe = !cfg.vibe; save(); renderSetup(); };
+
+  // ---------- Áudio / vibração / tela ----------
+  let actx = null;
+  function beep(freq = 880, dur = 0.06, vol = 0.25) {
+    if (!cfg.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch(e) {}
+  }
+  const buzz = ms => { if (cfg.vibe) try { navigator.vibrate && navigator.vibrate(ms); } catch(e) {} };
+
+  let wakeLock = null;
+  async function keepAwake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#clock').classList.contains('hidden')) keepAwake(); });
+
+  function goFullscreen() {
+    try {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (fn && !document.fullscreenElement) { const r = fn.call(el, { navigationUI:'hide' }); r && r.catch && r.catch(() => {}); }
+    } catch(e) {}
+  }
+
+  // ---------- Lógica do relógio ----------
+  const S = {
+    rem: { w:0, b:0 },      // ms restantes
+    moves: { w:0, b:0 },
+    turn: null,             // 'w' | 'b' | null
+    running: false,
+    flagged: null,
+    last: 0,
+    raf: 0,
+  };
+  const els = {
+    w: { side:$('#sideWhite'), t:$('#tWhite'), s:$('#sWhite'), m:$('#mWhite') },
+    b: { side:$('#sideBlack'), t:$('#tBlack'), s:$('#sBlack'), m:$('#mBlack') },
+  };
+  const other = p => p === 'w' ? 'b' : 'w';
+
+  function fmt(ms) {
+    ms = Math.max(0, ms);
+    if (ms < 10000) { // abaixo de 10s mostra décimos
+      const s = Math.floor(ms / 1000), d = Math.floor((ms % 1000) / 100);
+      return `${s}<span class="tenth">.${d}</span>`;
+    }
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const ss = String(s).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2,'0')}:${ss}` : `${m}:${ss}`;
+  }
+
+  function render() {
+    ['w','b'].forEach(p => {
+      const e = els[p];
+      e.t.innerHTML = fmt(S.rem[p]);
+      e.m.textContent = `${S.moves[p]} ${S.moves[p] === 1 ? 'lance' : 'lances'}`;
+      const isActive = S.turn === p;
+      e.side.classList.toggle('active', isActive && !S.flagged);
+      e.side.classList.toggle('idle', !isActive && !S.flagged);
+      e.side.classList.toggle('flag', S.flagged === p);
+      let st = '';
+      if (S.flagged === p) st = 'Tempo esgotado';
+      else if (S.flagged) st = 'Vitória no tempo';
+      else if (S.turn === null) st = p === 'b' ? 'Toque para iniciar' : '';
+      else if (!S.running && isActive) st = 'Pausado';
+      else if (isActive) st = 'Sua vez';
+      e.s.textContent = st;
+    });
+    $('#icoPause').classList.toggle('hidden', !S.running);
+    $('#icoPlay').classList.toggle('hidden', S.running);
+  }
+
+  function tick(now) {
+    if (!S.running) return;
+    const dt = now - S.last; S.last = now;
+    const p = S.turn;
+    S.rem[p] -= dt;
+    if (S.rem[p] <= 0) {
+      S.rem[p] = 0; S.flagged = p; S.running = false;
+      beep(440, 0.5, 0.35); buzz([300, 120, 300, 120, 300]);
+      render(); return;
+    }
+    render();
+    S.raf = requestAnimationFrame(tick);
+  }
+
+  function startRunning() {
+    S.running = true; S.last = performance.now();
+    cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(tick);
+  }
+
+  function newGame() {
+    cancelAnimationFrame(S.raf);
+    ['w','b'].forEach(p => { S.rem[p] = (cfg[p].min * 60 + cfg[p].sec) * 1000; S.moves[p] = 0; });
+    S.turn = null; S.running = false; S.flagged = null;
+    render();
+  }
+
+  function press(p) {
+    if (S.flagged) return;
+    if (S.turn === null) {           // primeiro toque: quem toca passa a vez ao adversário
+      S.turn = other(p);
+      beep(); buzz(30);
+      startRunning(); render(); return;
+    }
+    if (S.turn !== p) return;        // só quem está com o relógio ativo pode tocar
+    if (!S.running) { startRunning(); render(); return; } // tocar no seu lado retoma a pausa
+    // conclui o lance
+    S.rem[p] += cfg[p].inc * 1000;
+    S.moves[p]++;
+    S.turn = other(p);
+    S.last = performance.now();
+    beep(); buzz(30);
+    render();
+  }
+
+  ['w','b'].forEach(p => {
+    els[p].side.addEventListener('pointerdown', ev => { ev.preventDefault(); press(p); });
+  });
+
+  // barra central
+  $('#btnPause').onclick = () => {
+    if (S.flagged || S.turn === null) return;
+    if (S.running) { S.running = false; cancelAnimationFrame(S.raf); }
+    else startRunning();
+    render();
+  };
+
+  function ask(text, onYes) {
+    const wasRunning = S.running;
+    if (wasRunning) { S.running = false; cancelAnimationFrame(S.raf); render(); }
+    $('#dlgText').textContent = text;
+    $('#dialog').classList.remove('hidden');
+    $('#dlgYes').onclick = () => { $('#dialog').classList.add('hidden'); onYes(); };
+    $('#dlgNo').onclick = () => { $('#dialog').classList.add('hidden'); };
+  }
+  const gameInProgress = () => S.turn !== null && !S.flagged;
+
+  $('#btnReset').onclick = () => gameInProgress() ? ask('Reiniciar a partida?', newGame) : newGame();
+  $('#btnSettings').onclick = () => {
+    const go = () => { newGame(); $('#clock').classList.add('hidden'); $('#setup').classList.remove('hidden'); renderSetup(); };
+    gameInProgress() ? ask('Sair da partida e voltar às configurações?', go) : go();
+  };
+
+  $('#startBtn').onclick = () => {
+    document.activeElement && document.activeElement.blur();
+    if (cfg.w.min * 60 + cfg.w.sec === 0 || cfg.b.min * 60 + cfg.b.sec === 0) {
+      $('#dlgText').textContent = 'Defina um tempo maior que zero para os dois jogadores.';
+      $('#dialog').classList.remove('hidden');
+      $('#dlgNo').onclick = $('#dlgYes').onclick = () => $('#dialog').classList.add('hidden');
+      return;
+    }
+    goFullscreen(); keepAwake();
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    $('#setup').classList.add('hidden'); $('#clock').classList.remove('hidden');
+    newGame();
+  };
+
+  // evita zoom por gesto no iOS
+  document.addEventListener('gesturestart', e => e.preventDefault());
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>
