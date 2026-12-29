@@ -15,6 +15,7 @@ Regras para agentes que trabalham neste repositório.
 
 - Todo arquivo web deve funcionar como site estático no GitHub Pages: sem build step, sem servidor, sem variáveis de ambiente.
 - Prefira HTML/CSS/JS puro, autocontido (CSS e JS inline quando o arquivo for uma página única).
+- Não introduza frameworks ou bibliotecas externas sem pedir ao usuário.
 - Sem dependências externas obrigatórias: a página deve continuar funcionando offline, só com o arquivo aberto no navegador.
 - Antes de concluir, teste manualmente abrindo a página no navegador e verificando o console (sem erros).
 
