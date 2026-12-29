@@ -15,6 +15,7 @@ Regras para agentes que trabalham neste repositório.
 - Use **Conventional Commits** (`feat`, `fix`, `chore`, `docs`, `refactor`...), com escopo curto: `feat(roleta): ...`.
 - Faça **um commit por modificação** (um arquivo ou uma feature coesa por commit); não agrupe mudanças não relacionadas.
 - Mensagens de commit em português, no imperativo e com descrição curta.
+- Se o commit concluir uma issue, inclua a referência de fechamento na mensagem (ex.: `Closes #2`); o GitHub fecha a issue automaticamente ao receber o push.
 - **Nunca faça `push`** — enviar para o remoto é sempre tarefa do usuário.
 - Não reescreva histórico já publicado (sem `rebase`, `force push` ou `amend` de commits enviados).
 - **Nunca commite arquivos gerados ou lixo** (`.DS_Store`, `node_modules`, caches, temporários); verifique o `.gitignore` antes.
