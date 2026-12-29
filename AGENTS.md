@@ -9,6 +9,7 @@ Regras para agentes que trabalham neste repositório.
 - Mensagens de commit em português, no imperativo e com descrição curta.
 - **Nunca faça `push`** — enviar para o remoto é sempre tarefa do usuário.
 - Não reescreva histórico já publicado (sem `rebase`, `force push` ou `amend` de commits enviados).
+- **Nunca commite arquivos gerados ou lixo** (`.DS_Store`, `node_modules`, caches, temporários); verifique o `.gitignore` antes.
 
 ## GitHub Pages
 
