@@ -138,13 +138,11 @@ svg#map:active { cursor: grabbing; }
 .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--surface)); }
 .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, var(--surface)); }
 .opt:disabled { cursor: default; }
-.palette { display: flex; flex-wrap: wrap; gap: 8px; }
-.pal { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px; padding: 7px 11px; font-weight: 500; }
-.pal .sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
-.pal[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.pal.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--surface)); }
-.pal.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, var(--surface)); }
-.pal:disabled { cursor: default; }
+.opt.colors { align-items: flex-start; }
+.opt.colors kbd { margin-top: 2px; }
+.colorset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.cchip { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; font-weight: 500; white-space: nowrap; }
+.cchip .sw { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line); flex: none; }
 .flagfb { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .flagimg { width: 112px; height: 84px; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); background: var(--surface); }
 .fbcolors { display: flex; flex-direction: column; gap: 6px; }
@@ -233,6 +231,7 @@ svg#map:active { cursor: grabbing; }
   var ORDER = ['W', 'A', 'N', 'S', 'Z', 'E', 'O'];
   var DOT = { W: 'var(--ink)', A: 'var(--kA)', N: 'var(--kN)', S: 'var(--kS)', Z: 'var(--kZ)', E: 'var(--kE)', O: 'var(--kO)' };
   var PALETA = [['verde', '#2E9E5B'], ['amarelo', '#F5D547'], ['azul', '#2B49A3'], ['vermelho', '#D62828'], ['branco', '#FFFFFF'], ['preto', '#1A1A1A'], ['laranja', '#F28C28'], ['marrom', '#8B5A2B'], ['roxo', '#7B3FA0']];
+  var PALHEX = {}; PALETA.forEach(function (p) { PALHEX[p[0]] = p[1]; });
 
   var $ = function (s) { return document.querySelector(s); };
   var svg = $('#map'), panel = $('#panel'), mapcard = $('#mapcard');
@@ -243,7 +242,7 @@ svg#map:active { cursor: grabbing; }
   var S = { tab: 'found', order: [], mode: 'fill', cont: 'W', found: {}, elapsed: {}, running: false, gave: false, hint: null, msg: '', msgCls: '', last: 0, arm: false };
   var Q = { type: 'opts', n: 10, list: [], i: 0, score: 0, streak: 0, best: 0, answered: false, choice: null, opts: [], missed: [], done: false, msg: '' };
   var FL = {};
-  var F = { n: 10, list: [], i: 0, score: 0, streak: 0, best: 0, answered: false, choice: null, sel: {}, correct: [], missed: [], done: false, msg: '' };
+  var F = { n: 10, list: [], i: 0, score: 0, streak: 0, best: 0, answered: false, choice: null, opts: [], answerIdx: 0, correct: [], missed: [], done: false, msg: '' };
 
   /* ---------- util ---------- */
   function norm(s) { return s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
@@ -354,7 +353,7 @@ svg#map:active { cursor: grabbing; }
         var ft = F.list[F.i];
         if (c.id === ft) {
           if (!F.answered) s = 'target';
-          else { s = F.choice === ft ? 'right' : 'wrong'; show[c.id] = ''; }
+          else { s = F.choice === F.answerIdx ? 'right' : 'wrong'; show[c.id] = ''; }
         }
       }
       paintOne(c.id, s);
@@ -678,13 +677,65 @@ svg#map:active { cursor: grabbing; }
   function hasFlag(id) { return !!(FL[id] && FL[id].cores && FL[id].cores.length); }
   function flagPool() { return scopeIds().filter(hasFlag); }
   function listPt(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
+  function sortColors(names) {
+    var order = PALETA.map(function (p) { return p[0]; });
+    return names.slice().sort(function (a, b) {
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+      return ia - ib || a.localeCompare(b, 'pt');
+    });
+  }
+  function colorKey(names) { return names.slice().sort().join('|'); }
+  function chipHTML(n) { return '<span class="cchip"><span class="sw" style="background:' + (PALHEX[n] || '#999') + '"></span>' + esc(n) + '</span>'; }
   function startFlags() {
     var pool = shuffle(flagPool());
     var n = F.n === 0 ? pool.length : Math.min(F.n, pool.length);
     F.list = pool.slice(0, n); F.i = 0; F.score = 0; F.streak = 0; F.best = 0; F.missed = []; F.done = false;
     prepFlag(); renderFlags(); paintAll(); goFlagTarget();
   }
-  function prepFlag() { F.answered = false; F.choice = null; F.sel = {}; F.correct = []; F.msg = ''; }
+  function prepFlag() {
+    F.answered = false; F.choice = null; F.correct = []; F.opts = []; F.answerIdx = 0; F.msg = '';
+    if (!F.list.length) return;
+    var id = F.list[F.i], fl = FL[id];
+    var correct = sortColors(fl.cores.map(function (c) { return c.nome; }));
+    F.correct = correct;
+    var ck = colorKey(correct), seen = {}; seen[ck] = 1;
+    var pool = [];
+    for (var k in FL) {
+      if (k === id) continue;
+      var names = (FL[k].cores || []).map(function (c) { return c.nome; });
+      if (!names.length) continue;
+      var key = colorKey(names);
+      if (seen[key]) continue;
+      seen[key] = 1; pool.push(sortColors(names));
+    }
+    var dist = shuffle(pool).slice(0, 3);
+    if (dist.length < 3) {
+      var all = PALETA.map(function (p) { return p[0]; });
+      for (var tries = 0; dist.length < 3 && tries < 200; tries++) {
+        var base = (Math.random() < .5 ? correct : (dist[dist.length - 1] || [all[Math.floor(Math.random() * all.length)]])).slice();
+        var r = Math.random(), cand;
+        if (r < .5 && base.length < 5) {
+          var add = all.filter(function (n) { return base.indexOf(n) < 0; });
+          if (!add.length) continue;
+          cand = base.concat(add[Math.floor(Math.random() * add.length)]);
+        } else if (r < .8 && base.length > 1) {
+          cand = base.slice(); cand.splice(Math.floor(Math.random() * cand.length), 1);
+        } else {
+          var sw = all.filter(function (n) { return base.indexOf(n) < 0; });
+          if (!sw.length) continue;
+          cand = base.slice(); cand[Math.floor(Math.random() * cand.length)] = sw[Math.floor(Math.random() * sw.length)];
+        }
+        cand = sortColors(Array.from(new Set(cand)));
+        var dk = colorKey(cand);
+        if (seen[dk] || dk === ck) continue;
+        seen[dk] = 1; dist.push(cand);
+      }
+    }
+    F.opts = shuffle([correct].concat(dist));
+    F.answerIdx = 0;
+    for (var i = 0; i < F.opts.length; i++) if (colorKey(F.opts[i]) === ck) { F.answerIdx = i; break; }
+  }
   function goFlagTarget() { if (F.list.length && !F.done) setView(viewFor(F.list[F.i])); else frameScope(); }
   function renderFlags() {
     var setup =
@@ -703,36 +754,33 @@ svg#map:active { cursor: grabbing; }
       return;
     }
     var t = byId[F.list[F.i]], fl = FL[t.id];
-    F.correct = fl.cores.map(function (c) { return c.nome; });
     var h = setup +
       '<div class="stats"><span>Pergunta <b>' + (F.i + 1) + '</b> de ' + F.list.length + '</span><span>Acertos <b>' + F.score + '</b></span><span>Sequência <b>' + F.streak + '</b></span></div>' +
       '<div class="bar"><i style="width:' + (100 * F.i / F.list.length) + '%"></i></div>' +
       '<h2 class="q">' + esc(t.n) + ': quais são as cores da bandeira?</h2>' +
-      '<div class="sub">Selecione todas as cores que aparecem na bandeira.</div>' +
-      '<div class="palette">' + PALETA.map(function (p) {
-        var sel = !!F.sel[p[0]], cls = 'pal';
-        if (F.answered) { if (F.correct.indexOf(p[0]) >= 0) cls += ' right'; else if (sel) cls += ' wrong'; }
-        return '<button type="button" class="' + cls + '" data-color="' + p[0] + '" aria-pressed="' + (sel ? 'true' : 'false') + '"' + (F.answered ? ' disabled' : '') + '><span class="sw" style="background:' + p[1] + '"></span>' + p[0] + '</button>';
+      '<div class="sub">Escolha o conjunto de cores que aparece na bandeira.</div>' +
+      '<div class="opts">' + F.opts.map(function (cols, i) {
+        var cls = 'opt colors';
+        if (F.answered) { if (i === F.answerIdx) cls += ' right'; else if (i === F.choice) cls += ' wrong'; }
+        return '<button class="' + cls + '" data-i="' + i + '"' + (F.answered ? ' disabled' : '') + '><kbd>' + (i + 1) + '</kbd><span class="colorset">' + cols.map(chipHTML).join('') + '</span></button>';
       }).join('') + '</div>';
     if (F.answered) {
-      h += '<div class="fb ' + (F.choice === t.id ? 'ok' : 'no') + '">' + esc(F.msg) + '</div>' +
+      h += '<div class="fb ' + (F.choice === F.answerIdx ? 'ok' : 'no') + '">' + esc(F.msg) + '</div>' +
         '<div class="flagfb"><img class="flagimg" src="' + esc(fl.flag) + '" alt="Bandeira: ' + esc(t.n) + '">' +
         '<div class="fbcolors"><div class="fblab">Cores da bandeira</div><div class="swatches">' +
         fl.cores.map(function (c) { return '<span class="swi"><span class="sw" style="background:' + esc(c.hex) + '"></span>' + esc(c.nome) + '</span>'; }).join('') +
         '</div></div></div>';
     }
-    h += '<div class="btns">' + (F.answered ? '<button class="btn primary" id="fnext">' + (F.i + 1 >= F.list.length ? 'Ver resultado' : 'Próxima') + '</button>' : '<button class="btn primary" id="fconfirm">Confirmar</button>') + '</div>';
+    h += '<div class="btns">' + (F.answered ? '<button class="btn primary" id="fnext">' + (F.i + 1 >= F.list.length ? 'Ver resultado' : 'Próxima') + '</button>' : '') + '</div>';
     panel.innerHTML = h;
   }
-  function answerFlags() {
-    if (F.answered || !F.list.length) return;
-    var id = F.list[F.i], t = byId[id], fl = FL[id];
-    var correct = fl.cores.map(function (c) { return c.nome; });
-    var chosen = Object.keys(F.sel);
-    var ok = chosen.length === correct.length && chosen.every(function (c) { return correct.indexOf(c) >= 0; });
-    F.answered = true; F.choice = ok ? id : 'x';
-    if (ok) { F.score++; F.streak++; F.best = Math.max(F.best, F.streak); F.msg = 'Correto: ' + t.n + ' — ' + listPt(correct) + '.'; }
-    else { F.streak = 0; F.missed.push(id); F.msg = 'Era ' + t.n + ': ' + listPt(correct) + '.'; }
+  function answerFlag(i) {
+    if (F.answered || !F.list.length || i == null || isNaN(i) || !F.opts[i]) return;
+    var id = F.list[F.i], t = byId[id];
+    F.answered = true; F.choice = i;
+    var ok = i === F.answerIdx;
+    if (ok) { F.score++; F.streak++; F.best = Math.max(F.best, F.streak); F.msg = 'Correto: ' + t.n + ' — ' + listPt(F.correct) + '.'; }
+    else { F.streak = 0; F.missed.push(id); F.msg = 'Era ' + t.n + ': ' + listPt(F.correct) + '.'; }
     renderFlags(); paintAll();
     var nb = $('#fnext'); if (nb) nb.focus({ preventScroll: true });
   }
@@ -744,16 +792,15 @@ svg#map:active { cursor: grabbing; }
   panel.addEventListener('click', function (e) {
     if (S.mode !== 'flags') return;
     var b = e.target.closest('button'); if (!b) return;
-    if (b.classList.contains('pal')) {
-      if (F.answered) return;
-      var c = b.dataset.color;
-      if (F.sel[c]) delete F.sel[c]; else F.sel[c] = 1;
-      b.setAttribute('aria-pressed', F.sel[c] ? 'true' : 'false');
-    }
-    else if (b.id === 'fconfirm') answerFlags();
+    if (b.classList.contains('opt')) answerFlag(+b.dataset.i);
     else if (b.id === 'fnext') nextFlag();
     else if (b.id === 'fagain') startFlags();
     else if (b.parentNode.id === 'fsegn') { F.n = +b.dataset.n; startFlags(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (S.mode !== 'flags' || F.done || e.target.tagName === 'INPUT') return;
+    if (!F.answered && /^[1-4]$/.test(e.key)) answerFlag(+e.key - 1);
+    else if (F.answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextFlag(); }
   });
 
   /* ---------- modos ---------- */
