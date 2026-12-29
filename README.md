@@ -9,7 +9,7 @@ Uma coleção de jogos educacionais para aprender brincando — geografia, lógi
 | Jogo | Sobre | Onde |
 |---|---|---|
 | [Copa do Mundo](https://dwildt.github.io/jogos/copa-do-mundo.html) | Partidas de futebol em que o vencedor leva o território do perdedor | Neste repositório |
-| [Quiz dos Países](https://dwildt.github.io/jogos/paises/index.html) | Preencha o mapa-múndi ou descubra o país destacado | Neste repositório |
+| [Quiz dos Países](https://dwildt.github.io/jogos/paises/index.html) | Preencha o mapa-múndi, descubra o país destacado ou acerte as cores da bandeira | Neste repositório |
 | [Roleta de Nomes](https://dwildt.github.io/jogos/roleta.html) | Sorteio por eliminação a partir de uma lista | Neste repositório |
 | [Relógio de Xadrez](https://dwildt.github.io/jogos/xadrez.html) | Cronômetro para partidas de xadrez | Neste repositório |
 | [Enduro](https://dwildt.github.io/enduro/) | Corrida inspirada no clássico do Atari | [dwildt/enduro](https://github.com/dwildt/enduro) |
