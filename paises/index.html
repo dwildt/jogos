@@ -182,9 +182,12 @@ svg#map:active { cursor: grabbing; }
       <h1>Quiz dos Países</h1>
       <div class="sub">197 países, 6 continentes. Preencha o mapa ou descubra o país destacado.</div>
     </div>
+    <div style="display:flex;align-items:center;gap:12px">
     <div class="seg" role="tablist" aria-label="Modo de jogo">
       <button id="tab-fill" role="tab" aria-selected="true">Preencher o mapa</button>
       <button id="tab-quiz" role="tab" aria-selected="false">Qual é este país?</button>
+    </div>
+    <button id="themeToggle" aria-label="Alternar tema" style="width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none">🌙</button>
     </div>
   </header>
   <nav class="chips" id="chips" aria-label="Continente"></nav>
@@ -660,6 +663,27 @@ svg#map:active { cursor: grabbing; }
     buildMap(); measure(); $('#loading').remove();
     chips(); renderFill(); paintAll(); setView(fitBox(D.views.W), true);
   }).catch(function () { $('#loading').textContent = 'Não consegui carregar o mapa. Atualize a página.'; });
+
+  /* ---------- tema ---------- */
+  (function(){
+    var KEY='qp-theme',root=document.documentElement,btn=document.getElementById('themeToggle');
+    function sys(){ return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; }
+    var saved=localStorage.getItem(KEY),theme=saved||'auto';
+    function apply(){
+      var dark=theme==='dark'||(theme==='auto'&&sys()==='dark');
+      root.setAttribute('data-theme',dark?'dark':'light');
+      btn.textContent=dark?'☀️':'🌙';
+      btn.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');
+    }
+    btn.onclick=function(){
+      var dark=theme==='dark'||(theme==='auto'&&sys()==='dark');
+      theme=dark?'light':'dark';
+      localStorage.setItem(KEY,theme);
+      apply();
+    };
+    matchMedia('(prefers-color-scheme:dark)').addEventListener('change',function(){if(theme==='auto')apply()});
+    apply();
+  })();
 })();
 </script>
 
