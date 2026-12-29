@@ -25,6 +25,14 @@ Regras para agentes que trabalham neste repositório.
 - Estado local (localStorage) deve ser tratado com cuidado: chaves versionadas (ex.: `*-v1`) e compatibilidade com dados já salvos.
 - Não introduza código que exponha, registre em log ou vaze dados do usuário.
 
+## Revisão e segurança mínima
+
+- Reveja o `git diff` antes de commitar e mantenha a mudança focada.
+- Não há lint configurado: valide a sintaxe abrindo a página no navegador e conferindo o console; para JS com Node disponível, use `node --check`.
+- Ao usar `innerHTML` com dados dinâmicos, escape o conteúdo (ex.: `esc()`) ou prefira `textContent`/`createElement` para input do usuário; evite `eval` e `new Function`.
+- Links externos com `target="_blank"` devem usar `rel="noopener noreferrer"`.
+- Não adicione configurações de lint ou ferramentas externas sem pedir ao usuário.
+
 ## Documentação
 
 - Ao adicionar um jogo ou página nova, atualize o `README.md` (tabela de jogos) e o `index.html`.
