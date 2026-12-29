@@ -2,6 +2,14 @@
 
 Regras para agentes que trabalham neste repositório.
 
+## Issues
+
+- Todo pedido de novo app, jogo ou feature deve ter uma issue cadastrada **antes** de iniciar o desenvolvimento (ex.: `gh issue create`).
+- Descreva a issue como user story: "Como [quem], quero [o que], para [por quê]".
+- Inclua critérios de aceite no formato "Dado [contexto], quando [ação], então [resultado esperado]".
+- Ideias e pensares para novos jogos também podem virar issues.
+- Atualize ou feche a issue quando o desenvolvimento for concluído.
+
 ## Commits
 
 - Use **Conventional Commits** (`feat`, `fix`, `chore`, `docs`, `refactor`...), com escopo curto: `feat(roleta): ...`.
