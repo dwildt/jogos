@@ -28,10 +28,8 @@ Regras para agentes que trabalham neste repositório.
 ## Revisão e segurança mínima
 
 - Reveja o `git diff` antes de commitar e mantenha a mudança focada.
-- Não há lint configurado: valide a sintaxe abrindo a página no navegador e conferindo o console; para JS com Node disponível, use `node --check`.
 - Ao usar `innerHTML` com dados dinâmicos, escape o conteúdo (ex.: `esc()`) ou prefira `textContent`/`createElement` para input do usuário; evite `eval` e `new Function`.
 - Links externos com `target="_blank"` devem usar `rel="noopener noreferrer"`.
-- Não adicione configurações de lint ou ferramentas externas sem pedir ao usuário.
 
 ## Documentação
 
