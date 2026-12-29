@@ -24,6 +24,10 @@ Regras para agentes que trabalham neste repositório.
 - Estado local (localStorage) deve ser tratado com cuidado: chaves versionadas (ex.: `*-v1`) e compatibilidade com dados já salvos.
 - Não introduza código que exponha, registre em log ou vaze dados do usuário.
 
+## Documentação
+
+- Ao adicionar um jogo ou página nova, atualize o `README.md` (tabela de jogos) e o `index.html`.
+
 ## Estilo
 
 - Siga as convenções do projeto: HTML em português, `lang="pt-BR"`, tema claro/escuro via variáveis CSS e `data-theme`.
