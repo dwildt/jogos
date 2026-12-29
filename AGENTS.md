@@ -1,0 +1,30 @@
+# AGENTS.md
+
+Regras para agentes que trabalham neste repositório.
+
+## Commits
+
+- Use **Conventional Commits** (`feat`, `fix`, `chore`, `docs`, `refactor`...), com escopo curto: `feat(roleta): ...`.
+- Faça **um commit por modificação** (um arquivo ou uma feature coesa por commit); não agrupe mudanças não relacionadas.
+- Mensagens de commit em português, no imperativo e com descrição curta.
+- **Nunca faça `push`** — enviar para o remoto é sempre tarefa do usuário.
+- Não reescreva histórico já publicado (sem `rebase`, `force push` ou `amend` de commits enviados).
+
+## GitHub Pages
+
+- Todo arquivo web deve funcionar como site estático no GitHub Pages: sem build step, sem servidor, sem variáveis de ambiente.
+- Prefira HTML/CSS/JS puro, autocontido (CSS e JS inline quando o arquivo for uma página única).
+- Sem dependências externas obrigatórias: a página deve continuar funcionando offline, só com o arquivo aberto no navegador.
+- Antes de concluir, teste manualmente abrindo a página no navegador e verificando o console (sem erros).
+
+## Segurança e dados
+
+- **Nunca** armazene ou commite informação sensível: tokens, senhas, chaves de API, credenciais, e-mails ou dados pessoais.
+- Estado local (localStorage) deve ser tratado com cuidado: chaves versionadas (ex.: `*-v1`) e compatibilidade com dados já salvos.
+- Não introduza código que exponha, registre em log ou vaze dados do usuário.
+
+## Estilo
+
+- Siga as convenções do projeto: HTML em português, `lang="pt-BR"`, tema claro/escuro via variáveis CSS e `data-theme`.
+- Altere apenas o necessário para a tarefa; não modifique código não relacionado.
+- Responda no idioma do usuário (português por padrão).
