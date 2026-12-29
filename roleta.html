@@ -7,12 +7,14 @@
 <meta name="claude:search" content="Roleta de sorteio por eliminação: carregue uma lista de nomes, gire e cada nome sorteado sai da roda e entra na lista de selecionados, até sobrar um. Traz listas prontas de cores Pantone, estados do Brasil e Brawlers do Brawl Stars. Também conhecida como wheel of names ou sorteador.">
 <style>
 :root{--bg:#f3f4f8;--card:#fff;--ink:#181a2a;--mute:#64677d;--line:#dcdee8;--acc:#4b3fd6;--accink:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#10111b;--card:#1a1c2b;--ink:#eceefa;--mute:#9a9db6;--line:#2e3146;--acc:#8b80ff;--accink:#10111b}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10111b;--card:#1a1c2b;--ink:#eceefa;--mute:#9a9db6;--line:#2e3146;--acc:#8b80ff;--accink:#10111b}}
+:root[data-theme="dark"]{--bg:#10111b;--card:#1a1c2b;--ink:#eceefa;--mute:#9a9db6;--line:#2e3146;--acc:#8b80ff;--accink:#10111b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:20px}
 main{max-width:1100px;margin:auto;display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
-h1{max-width:1100px;margin:0 auto 14px;font-size:26px}
+h1{max-width:1100px;margin:0 auto 14px;font-size:26px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#themeToggle{font-size:20px;width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
 h2{font-size:15px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 button,label.btn{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
@@ -24,7 +26,7 @@ button:focus-visible,label.btn:focus-within,textarea:focus-visible{outline:2px s
 </style>
 </head>
 <body>
-<h1>Roleta de Nomes</h1>
+<h1><span>Roleta de Nomes</span><button id="themeToggle" aria-label="Alternar tema">🌙</button></h1>
 <main>
 <section class="card">
 <style>
@@ -267,6 +269,26 @@ $('copy').onclick = async ()=>{
   catch(e){ $('msg').textContent='Não foi possível copiar neste navegador.'; }
 };
 addEventListener('resize', draw);
+(function(){
+  const KEY='roleta-theme',root=document.documentElement,btn=$('themeToggle');
+  const sys=()=>matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  const saved=localStorage.getItem(KEY);
+  let theme=saved||'auto';
+  function apply(){
+    const dark=theme==='dark'||(theme==='auto'&&sys()==='dark');
+    root.setAttribute('data-theme',dark?'dark':'light');
+    btn.textContent=dark?'☀️':'🌙';
+    btn.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');
+  }
+  btn.onclick=()=>{
+    const dark=theme==='dark'||(theme==='auto'&&sys()==='dark');
+    theme=dark?'light':'dark';
+    localStorage.setItem(KEY,theme);
+    apply();
+  };
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(theme==='auto')apply()});
+  apply();
+})();
 function start(data){
   S = data.S;
   if(!S){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){} }
