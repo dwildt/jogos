@@ -39,7 +39,8 @@ Regras para agentes que trabalham neste repositório.
 - Reveja o `git diff` antes de commitar e mantenha a mudança focada.
 - Ao usar `innerHTML` com dados dinâmicos, escape o conteúdo (ex.: `esc()`) ou prefira `textContent`/`createElement` para input do usuário; evite `eval` e `new Function`.
 - Links externos com `target="_blank"` devem usar `rel="noopener noreferrer"`.
-- Scripts e arquivos temporários de teste (ex.: testes de navegador, screenshots) devem ficar em `tmp/`, que é ignorado pelo git.
+- Ferramentas de desenvolvimento versionadas (geração de dados, testes, screenshots) ficam em `paises/tools/`.
+- Artefatos temporários (downloads, JSONs intermediários, screenshots, perfis do Chrome) ficam em `tmp/`, que é ignorado pelo git.
 
 ## Documentação
 
