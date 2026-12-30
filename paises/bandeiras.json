@@ -1,4 +1,13 @@
 {
+  "004": {
+    "flag": "bandeiras/004.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#009900" },
+      { "nome": "vermelho", "hex": "#BF0000" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
   "012": {
     "flag": "bandeiras/012.svg",
     "cores": [
@@ -25,6 +34,15 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "031": {
+    "flag": "bandeiras/031.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#3F9C35" },
+      { "nome": "azul", "hex": "#00B9E4" },
+      { "nome": "vermelho", "hex": "#ED2939" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "032": {
     "flag": "bandeiras/032.svg",
     "cores": [
@@ -41,12 +59,42 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "048": {
+    "flag": "bandeiras/048.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "050": {
+    "flag": "bandeiras/050.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#006A4E" },
+      { "nome": "vermelho", "hex": "#F42A41" }
+    ]
+  },
+  "051": {
+    "flag": "bandeiras/051.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#0033A0" },
+      { "nome": "vermelho", "hex": "#D90012" },
+      { "nome": "laranja", "hex": "#F2A800" }
+    ]
+  },
   "052": {
     "flag": "bandeiras/052.svg",
     "cores": [
       { "nome": "amarelo", "hex": "#FFC726" },
       { "nome": "azul", "hex": "#00267F" },
       { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "064": {
+    "flag": "bandeiras/064.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFD520" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "laranja", "hex": "#FF4E12" }
     ]
   },
   "068": {
@@ -82,11 +130,37 @@
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
+  "096": {
+    "flag": "bandeiras/096.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#F7E017" },
+      { "nome": "vermelho", "hex": "#CF1126" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "104": {
+    "flag": "bandeiras/104.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#34B233" },
+      { "nome": "amarelo", "hex": "#FECB00" },
+      { "nome": "vermelho", "hex": "#EA2839" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "108": {
     "flag": "bandeiras/108.svg",
     "cores": [
       { "nome": "verde", "hex": "#18B637" },
       { "nome": "vermelho", "hex": "#CF0921" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "116": {
+    "flag": "bandeiras/116.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#032EA1" },
+      { "nome": "vermelho", "hex": "#E00025" },
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
@@ -124,6 +198,15 @@
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
+  "144": {
+    "flag": "bandeiras/144.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#005641" },
+      { "nome": "amarelo", "hex": "#FFB700" },
+      { "nome": "vermelho", "hex": "#8D2029" },
+      { "nome": "laranja", "hex": "#FF5B00" }
+    ]
+  },
   "148": {
     "flag": "bandeiras/148.svg",
     "cores": [
@@ -138,6 +221,21 @@
       { "nome": "branco", "hex": "#FFFFFF" },
       { "nome": "vermelho", "hex": "#D52B1E" },
       { "nome": "azul", "hex": "#0039A6" }
+    ]
+  },
+  "156": {
+    "flag": "bandeiras/156.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFFF00" },
+      { "nome": "vermelho", "hex": "#EE1C25" }
+    ]
+  },
+  "158": {
+    "flag": "bandeiras/158.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#000095" },
+      { "nome": "vermelho", "hex": "#FF0000" },
+      { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
   "170": {
@@ -275,6 +373,13 @@
       { "nome": "azul", "hex": "#3A75C4" }
     ]
   },
+  "268": {
+    "flag": "bandeiras/268.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#FF0000" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "270": {
     "flag": "bandeiras/270.svg",
     "cores": [
@@ -282,6 +387,15 @@
       { "nome": "azul", "hex": "#0C1C8C" },
       { "nome": "vermelho", "hex": "#CE1126" },
       { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "275": {
+    "flag": "bandeiras/275.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#009639" },
+      { "nome": "vermelho", "hex": "#ED2E38" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000000" }
     ]
   },
   "288": {
@@ -341,6 +455,46 @@
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
+  "356": {
+    "flag": "bandeiras/356.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#128807" },
+      { "nome": "azul", "hex": "#000088" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "laranja", "hex": "#FF9933" }
+    ]
+  },
+  "360": {
+    "flag": "bandeiras/360.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#E70011" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "364": {
+    "flag": "bandeiras/364.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#239F40" },
+      { "nome": "vermelho", "hex": "#DA0000" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "368": {
+    "flag": "bandeiras/368.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#007A3D" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "376": {
+    "flag": "bandeiras/376.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#0038B8" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "384": {
     "flag": "bandeiras/384.svg",
     "cores": [
@@ -357,6 +511,29 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "392": {
+    "flag": "bandeiras/392.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#BC002D" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "398": {
+    "flag": "bandeiras/398.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFEC2D" },
+      { "nome": "azul", "hex": "#00ABC2" }
+    ]
+  },
+  "400": {
+    "flag": "bandeiras/400.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#007A3D" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
   "404": {
     "flag": "bandeiras/404.svg",
     "cores": [
@@ -364,6 +541,55 @@
       { "nome": "vermelho", "hex": "#BB0000" },
       { "nome": "branco", "hex": "#FFFFFF" },
       { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "408": {
+    "flag": "bandeiras/408.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#034DA2" },
+      { "nome": "vermelho", "hex": "#EC1D25" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "410": {
+    "flag": "bandeiras/410.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#0047A0" },
+      { "nome": "vermelho", "hex": "#CD2E3A" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "414": {
+    "flag": "bandeiras/414.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#007A3D" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "417": {
+    "flag": "bandeiras/417.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFFF00" },
+      { "nome": "vermelho", "hex": "#FF0000" }
+    ]
+  },
+  "418": {
+    "flag": "bandeiras/418.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#002868" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "422": {
+    "flag": "bandeiras/422.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#00A850" },
+      { "nome": "vermelho", "hex": "#EE161F" },
+      { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
   "426": {
@@ -408,6 +634,23 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "458": {
+    "flag": "bandeiras/458.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFCC00" },
+      { "nome": "azul", "hex": "#000066" },
+      { "nome": "vermelho", "hex": "#CC0000" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "462": {
+    "flag": "bandeiras/462.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#007E3A" },
+      { "nome": "vermelho", "hex": "#D21034" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "466": {
     "flag": "bandeiras/466.svg",
     "cores": [
@@ -441,6 +684,14 @@
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
+  "496": {
+    "flag": "bandeiras/496.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFD900" },
+      { "nome": "azul", "hex": "#0066B3" },
+      { "nome": "vermelho", "hex": "#DA2032" }
+    ]
+  },
   "504": {
     "flag": "bandeiras/504.svg",
     "cores": [
@@ -458,6 +709,14 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "512": {
+    "flag": "bandeiras/512.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#009025" },
+      { "nome": "vermelho", "hex": "#EF2D29" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "516": {
     "flag": "bandeiras/516.svg",
     "cores": [
@@ -465,6 +724,14 @@
       { "nome": "amarelo", "hex": "#FFCD00" },
       { "nome": "azul", "hex": "#002F6C" },
       { "nome": "vermelho", "hex": "#C8102E" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "524": {
+    "flag": "bandeiras/524.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#000063" },
+      { "nome": "vermelho", "hex": "#CE0000" },
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
@@ -487,6 +754,13 @@
     "flag": "bandeiras/566.svg",
     "cores": [
       { "nome": "verde", "hex": "#008753" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "586": {
+    "flag": "bandeiras/586.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#01411C" },
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
@@ -513,6 +787,15 @@
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
+  "608": {
+    "flag": "bandeiras/608.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FCD116" },
+      { "nome": "azul", "hex": "#0038A8" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "624": {
     "flag": "bandeiras/624.svg",
     "cores": [
@@ -520,6 +803,22 @@
       { "nome": "amarelo", "hex": "#FCD116" },
       { "nome": "vermelho", "hex": "#CE1126" },
       { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "626": {
+    "flag": "bandeiras/626.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#F8C00C" },
+      { "nome": "vermelho", "hex": "#CB000F" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
+  "634": {
+    "flag": "bandeiras/634.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#8D1B3D" },
+      { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
   "646": {
@@ -566,6 +865,13 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "682": {
+    "flag": "bandeiras/682.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#165D31" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "686": {
     "flag": "bandeiras/686.svg",
     "cores": [
@@ -590,6 +896,20 @@
       { "nome": "verde", "hex": "#1EB53A" },
       { "nome": "azul", "hex": "#0072C6" },
       { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "702": {
+    "flag": "bandeiras/702.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#ED2939" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "704": {
+    "flag": "bandeiras/704.svg",
+    "cores": [
+      { "nome": "amarelo", "hex": "#FFFF00" },
+      { "nome": "vermelho", "hex": "#DA251D" }
     ]
   },
   "706": {
@@ -659,6 +979,32 @@
       { "nome": "preto", "hex": "#000000" }
     ]
   },
+  "760": {
+    "flag": "bandeiras/760.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#007A3D" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000000" }
+    ]
+  },
+  "762": {
+    "flag": "bandeiras/762.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#006600" },
+      { "nome": "amarelo", "hex": "#F8C300" },
+      { "nome": "vermelho", "hex": "#CC0000" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "764": {
+    "flag": "bandeiras/764.svg",
+    "cores": [
+      { "nome": "azul", "hex": "#2D2A4A" },
+      { "nome": "vermelho", "hex": "#A51931" },
+      { "nome": "branco", "hex": "#F4F5F8" }
+    ]
+  },
   "768": {
     "flag": "bandeiras/768.svg",
     "cores": [
@@ -676,10 +1022,34 @@
       { "nome": "preto", "hex": "#000001" }
     ]
   },
+  "784": {
+    "flag": "bandeiras/784.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#00843D" },
+      { "nome": "vermelho", "hex": "#C8102E" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
+    ]
+  },
   "788": {
     "flag": "bandeiras/788.svg",
     "cores": [
       { "nome": "vermelho", "hex": "#E70013" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "792": {
+    "flag": "bandeiras/792.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#E30A17" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "795": {
+    "flag": "bandeiras/795.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#00843D" },
+      { "nome": "vermelho", "hex": "#D22630" },
       { "nome": "branco", "hex": "#FFFFFF" }
     ]
   },
@@ -734,6 +1104,15 @@
       { "nome": "amarelo", "hex": "#FCD116" }
     ]
   },
+  "860": {
+    "flag": "bandeiras/860.svg",
+    "cores": [
+      { "nome": "verde", "hex": "#1EB53A" },
+      { "nome": "azul", "hex": "#0099B5" },
+      { "nome": "vermelho", "hex": "#CE1126" },
+      { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
   "862": {
     "flag": "bandeiras/862.svg",
     "cores": [
@@ -741,6 +1120,14 @@
       { "nome": "azul", "hex": "#00247D" },
       { "nome": "vermelho", "hex": "#CF142B" },
       { "nome": "branco", "hex": "#FFFFFF" }
+    ]
+  },
+  "887": {
+    "flag": "bandeiras/887.svg",
+    "cores": [
+      { "nome": "vermelho", "hex": "#F10600" },
+      { "nome": "branco", "hex": "#FFFFFF" },
+      { "nome": "preto", "hex": "#000001" }
     ]
   },
   "894": {
