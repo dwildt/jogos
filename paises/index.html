@@ -677,16 +677,17 @@ svg#map:active { cursor: grabbing; }
   function hasFlag(id) { return !!(FL[id] && FL[id].cores && FL[id].cores.length); }
   function flagPool() { return scopeIds().filter(hasFlag); }
   function listPt(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
-  function sortColors(names) {
+  function colorOrder(a, b) {
     var order = PALETA.map(function (p) { return p[0]; });
-    return names.slice().sort(function (a, b) {
-      var ia = order.indexOf(a), ib = order.indexOf(b);
-      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
-      return ia - ib || a.localeCompare(b, 'pt');
-    });
+    var ia = order.indexOf(a), ib = order.indexOf(b);
+    if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+    return ia - ib || a.localeCompare(b, 'pt');
   }
+  function sortNames(names) { return names.slice().sort(colorOrder); }
+  function sortCores(cores) { return cores.slice().sort(function (a, b) { return colorOrder(a.nome, b.nome); }); }
   function colorKey(names) { return names.slice().sort().join('|'); }
-  function chipHTML(n) { return '<span class="cchip"><span class="sw" style="background:' + (PALHEX[n] || '#999') + '"></span>' + esc(n) + '</span>'; }
+  function coresKey(cores) { return colorKey(cores.map(function (c) { return c.nome; })); }
+  function chipHTML(c) { return '<span class="cchip"><span class="sw" style="background:' + esc(c.hex || PALHEX[c.nome] || '#999') + '"></span>' + esc(c.nome) + '</span>'; }
   function startFlags() {
     var pool = shuffle(flagPool());
     var n = F.n === 0 ? pool.length : Math.min(F.n, pool.length);
@@ -697,23 +698,24 @@ svg#map:active { cursor: grabbing; }
     F.answered = false; F.choice = null; F.correct = []; F.opts = []; F.answerIdx = 0; F.msg = '';
     if (!F.list.length) return;
     var id = F.list[F.i], fl = FL[id];
-    var correct = sortColors(fl.cores.map(function (c) { return c.nome; }));
+    var correctCores = sortCores(fl.cores.map(function (c) { return { nome: c.nome, hex: c.hex }; }));
+    var correct = correctCores.map(function (c) { return c.nome; });
     F.correct = correct;
     var ck = colorKey(correct), seen = {}; seen[ck] = 1;
     var pool = [];
     for (var k in FL) {
       if (k === id) continue;
-      var names = (FL[k].cores || []).map(function (c) { return c.nome; });
-      if (!names.length) continue;
-      var key = colorKey(names);
+      var cores = (FL[k].cores || []).map(function (c) { return { nome: c.nome, hex: c.hex }; });
+      if (!cores.length) continue;
+      var key = coresKey(cores);
       if (seen[key]) continue;
-      seen[key] = 1; pool.push(sortColors(names));
+      seen[key] = 1; pool.push(sortCores(cores));
     }
     var dist = shuffle(pool).slice(0, 3);
     if (dist.length < 3) {
       var all = PALETA.map(function (p) { return p[0]; });
       for (var tries = 0; dist.length < 3 && tries < 200; tries++) {
-        var base = (Math.random() < .5 ? correct : (dist[dist.length - 1] || [all[Math.floor(Math.random() * all.length)]])).slice();
+        var base = (Math.random() < .5 ? correct : (dist.length ? dist[dist.length - 1].map(function (c) { return c.nome; }) : [all[Math.floor(Math.random() * all.length)]])).slice();
         var r = Math.random(), cand;
         if (r < .5 && base.length < 5) {
           var add = all.filter(function (n) { return base.indexOf(n) < 0; });
@@ -726,15 +728,16 @@ svg#map:active { cursor: grabbing; }
           if (!sw.length) continue;
           cand = base.slice(); cand[Math.floor(Math.random() * cand.length)] = sw[Math.floor(Math.random() * sw.length)];
         }
-        cand = sortColors(Array.from(new Set(cand)));
+        cand = sortNames(Array.from(new Set(cand)));
         var dk = colorKey(cand);
         if (seen[dk] || dk === ck) continue;
-        seen[dk] = 1; dist.push(cand);
+        seen[dk] = 1;
+        dist.push(cand.map(function (n) { return { nome: n, hex: PALHEX[n] || '#999' }; }));
       }
     }
-    F.opts = shuffle([correct].concat(dist));
+    F.opts = shuffle([correctCores].concat(dist));
     F.answerIdx = 0;
-    for (var i = 0; i < F.opts.length; i++) if (colorKey(F.opts[i]) === ck) { F.answerIdx = i; break; }
+    for (var i = 0; i < F.opts.length; i++) if (coresKey(F.opts[i]) === ck) { F.answerIdx = i; break; }
   }
   function goFlagTarget() { if (F.list.length && !F.done) setView(viewFor(F.list[F.i])); else frameScope(); }
   function renderFlags() {
