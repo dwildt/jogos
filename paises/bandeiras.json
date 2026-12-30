@@ -11,7 +11,7 @@
     "flag": "bandeiras/068.svg",
     "cores": [
       { "nome": "vermelho", "hex": "#D52B1E" },
-      { "nome": "amarelo", "hex": "#E8A30E" },
+      { "nome": "amarelo", "hex": "#FFE000" },
       { "nome": "verde", "hex": "#007934" }
     ]
   },
@@ -43,9 +43,9 @@
   "218": {
     "flag": "bandeiras/218.svg",
     "cores": [
-      { "nome": "amarelo", "hex": "#FFDF00" },
-      { "nome": "azul", "hex": "#0000C4" },
-      { "nome": "vermelho", "hex": "#E10000" }
+      { "nome": "amarelo", "hex": "#FFE800" },
+      { "nome": "azul", "hex": "#00148E" },
+      { "nome": "vermelho", "hex": "#DA0010" }
     ]
   },
   "328": {
