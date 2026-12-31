@@ -93,7 +93,7 @@
   #clock.colors.live .side { background:#161616; color:var(--w); }
   #clock.colors.live .side .time { opacity:.3; }
   #clock.colors.live .side .meta { opacity:.45; }
-  #clock.colors.live .side.active { background:var(--accent); color:#000; box-shadow: inset 0 0 0 8px rgba(0,0,0,.15); }
+  #clock.colors.live .side.active { background:var(--accent); color:var(--accent-ink, #000); box-shadow: inset 0 0 0 8px rgba(0,0,0,.15); }
   #clock.colors.live .side.active .time { opacity:1; }
   #clock.colors.live .side.active .meta { opacity:.7; }
 
@@ -220,6 +220,7 @@
     { c:'#60a5fa', name:'Azul' },
     { c:'#fbbf24', name:'Âmbar' },
     { c:'#c084fc', name:'Roxo' },
+    { c:'#800020', name:'Bordô' },
   ];
 
   // ---------- Estado de configuração ----------
@@ -233,11 +234,19 @@
   const LIMITS = { min:[0,599], sec:[0,59], inc:[0,120] };
   const clamp = (f, v) => Math.max(LIMITS[f][0], Math.min(LIMITS[f][1], isNaN(v) ? 0 : Math.round(v)));
 
+  function inkFor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? '#000' : '#fff';
+  }
+
   function applyAppearance() {
     const clk = $('#clock');
     clk.classList.toggle('colors', !!cfg.colors);
     clk.classList.toggle('horiz', cfg.layout === 'h');
     clk.style.setProperty('--accent', cfg.accent);
+    clk.style.setProperty('--accent-ink', inkFor(cfg.accent));
   }
 
   function renderSetup() {
