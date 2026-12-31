@@ -121,7 +121,9 @@
     background:rgba(255,255,255,.1); color:var(--cream); font-weight:900; font-size:15px; flex-shrink:0;
   }
   .speed-btn.on{ background:var(--amber); color:#3a2513; }
+  .speed-btn.auto{ opacity:1; box-shadow:inset 0 0 0 2px #3a2513; }
   .speed-btn:disabled{ opacity:.4; }
+  .speed-btn.auto:disabled{ opacity:1; }
 
   .board-area{ display:flex; flex-direction:column; align-items:center; position:relative; width:100%; flex:0 0 auto; }
   .board-frame{
@@ -418,7 +420,7 @@
     grid: [], total: 0, remaining: 0,
     tray: [], slots: [], capys: [], reserved: new Set(),
     started: false, paused: false, finished: null, powerUsed: false,
-    boostLeft: BOOST_TIME, boost: false, spawnCooldown: 0, view: null, dpr: 1,
+    boostLeft: BOOST_TIME, boost: false, autoBoost: false, spawnCooldown: 0, view: null, dpr: 1,
   };
 
   const canvas = $('#board');
@@ -725,7 +727,7 @@
       if (S.boostLeft === 0) S.boost = false;
     }
     updateTimerUI();
-    const moveDt = dt * (S.boost ? BOOST_MULT : 1);
+    const moveDt = dt * ((S.autoBoost || S.boost) ? BOOST_MULT : 1);
 
     for (let i = S.capys.length - 1; i >= 0; i--) {
       const k = S.capys[i];
@@ -838,18 +840,28 @@
     timer.classList.toggle('draining', S.boost);
     timer.classList.toggle('empty', S.boostLeft <= 0);
     const b = $('#btnSpeed');
-    b.classList.toggle('on', S.boost);
-    b.setAttribute('aria-pressed', S.boost ? 'true' : 'false');
-    b.setAttribute('aria-label', S.boost ? 'Desligar turbo 2x' : 'Ativar turbo 2x');
-    b.disabled = !!S.finished || S.boostLeft <= 0;
+    const fast = S.boost || S.autoBoost;
+    b.classList.toggle('on', fast);
+    b.classList.toggle('auto', S.autoBoost);
+    b.setAttribute('aria-pressed', fast ? 'true' : 'false');
+    b.setAttribute('aria-label', S.autoBoost ? 'Turbo 2x automático' : S.boost ? 'Desligar turbo 2x' : 'Ativar turbo 2x');
+    b.disabled = !!S.finished || S.autoBoost || S.boostLeft <= 0;
   }
 
   function toggleBoost() {
-    if (S.screen !== 'game' || S.finished) return;
+    if (S.screen !== 'game' || S.finished || S.autoBoost) return;
     if (!S.boost && S.boostLeft <= 0) return;
     S.boost = !S.boost;
     updateTimerUI();
     live(S.boost ? 'Turbo 2x ligado' : 'Turbo 2x desligado');
+  }
+
+  function enableAutoBoost() {
+    if (S.autoBoost || S.finished) return;
+    S.autoBoost = true;
+    S.boost = false;
+    updateTimerUI();
+    live('Turbo 2x automático ligado');
   }
   function live(msg) { $('#live').textContent = msg; }
 
@@ -887,6 +899,7 @@
     hideHint();
     renderTray();
     renderSlots();
+    if (S.tray.length === 0) enableAutoBoost();
     evaluate();
   }
 
@@ -979,6 +992,7 @@
     S.powerUsed = false;
     S.boostLeft = BOOST_TIME;
     S.boost = false;
+    S.autoBoost = false;
     S.spawnCooldown = 0;
     S.screen = 'game';
     lastTimerText = '';

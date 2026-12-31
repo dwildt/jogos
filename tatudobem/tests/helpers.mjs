@@ -22,6 +22,7 @@ export function tatuState(page) {
       started: S.started,
       boostLeft: S.boostLeft,
       boost: S.boost,
+      autoBoost: S.autoBoost,
       finished: S.finished && S.finished.result,
       slots: S.slots.map(b => (b ? { c: b.c, n: b.n, pending: b.pending } : null)),
       tray: S.tray.map(b => ({ id: b.id, c: b.c, n: b.n })),

@@ -34,6 +34,34 @@ test.describe('Tatu do Bem — turbo 2x', () => {
     expect(b).toBe(a);
   });
 
+  test('bandeja vazia liga o 2x automático sem consumir tempo', async ({ page }) => {
+    await page.locator('#btnSpeed').click();
+    await expect.poll(async () => (await tatuState(page)).boostLeft, { timeout: 4000 }).toBeLessThan(119500);
+    await page.evaluate(() => {
+      const T = window.__tatuTest;
+      T.S.boostLeft = 60000;
+      const last = T.S.tray[T.S.tray.length - 1];
+      T.S.tray = [last];
+      T.placeBlock(last.id);
+    });
+    await expect(page.locator('#btnSpeed')).toHaveClass(/on/);
+    await expect(page.locator('#btnSpeed')).toHaveClass(/auto/);
+    await expect(page.locator('#btnSpeed')).toBeDisabled();
+    await expect(page.locator('#btnSpeed')).toHaveAttribute('aria-label', 'Turbo 2x automático');
+    const st = await tatuState(page);
+    expect(st.autoBoost).toBe(true);
+    expect(st.boost).toBe(false);
+    expect(st.boostLeft).toBe(60000);
+    await page.waitForTimeout(600);
+    const st2 = await tatuState(page);
+    expect(st2.boostLeft).toBe(60000);
+    expect(st2.boost).toBe(false);
+    expect(st2.autoBoost).toBe(true);
+    await page.evaluate(() => window.__tatuTest.toggleBoost());
+    expect((await tatuState(page)).boost).toBe(false);
+    await expect(page.locator('#timer')).toHaveText('1:00');
+  });
+
   test('quando o tempo acaba o turbo desliga sem derrota', async ({ page }) => {
     await page.evaluate(() => {
       const T = window.__tatuTest;

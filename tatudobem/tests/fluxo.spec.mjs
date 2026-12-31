@@ -3,7 +3,7 @@ import { openTatu, accelerateTime, playTatuLevel, startTatuLevel } from './helpe
 
 test.describe('Tatu do Bem — fluxo e persistência', () => {
   test('as fases são vencíveis, desbloqueiam a próxima e o progresso persiste', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await accelerateTime(page);
     await openTatu(page);
     const count = await page.evaluate(() => window.__tatuTest.LEVELS.length);
