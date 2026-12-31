@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Relógio de Xadrez</title>
 <style>
-  :root { --b:#000; --w:#fff; --g:#8a8a8a; }
+  :root { --b:#000; --w:#fff; --g:#8a8a8a; --accent:#4ade80; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; background:var(--b); color:var(--w); overflow:hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -49,6 +49,15 @@
   .switch.on { background:var(--w); }
   .switch.on::after { transform:translateX(22px); background:var(--b); }
   .link { background:none; border:none; color:var(--g); text-decoration:underline; font-size:14px; }
+  .color-opts { display:flex; gap:12px; padding:8px 2px 0; }
+  .color-opt { width:40px; height:40px; border-radius:50%; border:3px solid #333; padding:0; }
+  .color-opt.on { border-color:var(--w); }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .seg button { background:transparent; color:var(--w); border:1.5px solid #333; border-radius:12px; padding:12px 8px; text-align:center; }
+  .seg button b { display:block; font-size:16px; }
+  .seg button small { font-size:11px; color:var(--g); line-height:1.25; display:block; margin-top:2px; }
+  .seg button.on { background:var(--w); color:var(--b); border-color:var(--w); }
+  .seg button.on small { color:#555; }
 
   #startBtn { margin-top:auto; background:var(--w); color:var(--b); border:none; border-radius:16px; padding:18px; font-size:19px; font-weight:800; letter-spacing:.3px; }
   .hint { text-align:center; font-size:13px; color:var(--g); line-height:1.4; }
@@ -79,6 +88,24 @@
     display:flex; align-items:center; justify-content:center; }
   #bar button svg { width:22px; height:22px; }
   #bar button.big { width:56px; height:56px; background:var(--w); color:var(--b); border-color:var(--w); }
+
+  /* Destaque colorido para quem está jogando */
+  #clock.colors.live .side { background:#161616; color:var(--w); }
+  #clock.colors.live .side .time { opacity:.3; }
+  #clock.colors.live .side .meta { opacity:.45; }
+  #clock.colors.live .side.active { background:var(--accent); color:#000; box-shadow: inset 0 0 0 8px rgba(0,0,0,.15); }
+  #clock.colors.live .side.active .time { opacity:1; }
+  #clock.colors.live .side.active .meta { opacity:.7; }
+
+  /* Relógios lado a lado (celular deitado) */
+  #clock.horiz { flex-direction:row; }
+  #clock.horiz #sideBlack { transform:none; padding-bottom:0; padding-left:env(safe-area-inset-left); }
+  #clock.horiz #sideWhite { padding-bottom:0; padding-right:env(safe-area-inset-right); }
+  #clock.horiz .time { font-size:min(13vw, 23vh); }
+  #clock.horiz .status { font-size:13px; letter-spacing:1.5px; }
+  #clock.horiz .meta { bottom:14px; padding:0 16px; font-size:12px; }
+  #clock.horiz #bar { width:64px; height:auto; flex-direction:column;
+    border-top:none; border-bottom:none; border-left:1px solid #333; border-right:1px solid #333; }
 
   /* ---------- Diálogo ---------- */
   #dialog { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; z-index:10; padding:24px; }
@@ -130,6 +157,20 @@
     <div class="toggle-row"><span>Vibrar ao tocar</span><button class="switch" id="swVibe" aria-label="Vibrar"></button></div>
   </div>
 
+  <div>
+    <div class="label">Destaque de quem está jogando</div>
+    <div class="toggle-row"><span>Cores no destaque</span><button class="switch" id="swColors" aria-label="Cores no destaque"></button></div>
+    <div class="color-opts" id="colorOpts"></div>
+  </div>
+
+  <div>
+    <div class="label">Orientação do relógio</div>
+    <div class="seg" id="orientOpts">
+      <button data-layout="v"><b>Em pé</b><small>Um lado em cima, outro embaixo</small></button>
+      <button data-layout="h"><b>Deitado</b><small>Relógios lado a lado</small></button>
+    </div>
+  </div>
+
   <button id="startBtn">Começar partida</button>
   <p class="hint">As Pretas tocam na sua metade para iniciar o relógio das Brancas.<br>Depois de cada lance, toque na sua metade da tela.</p>
 </section>
@@ -174,13 +215,30 @@
     { min:30, sec:0, inc:0,  name:'Clássica' },
   ];
 
+  const ACCENTS = [
+    { c:'#4ade80', name:'Verde' },
+    { c:'#60a5fa', name:'Azul' },
+    { c:'#fbbf24', name:'Âmbar' },
+    { c:'#c084fc', name:'Roxo' },
+  ];
+
   // ---------- Estado de configuração ----------
-  let cfg = { w:{min:5,sec:0,inc:0}, b:{min:5,sec:0,inc:0}, same:true, sound:true, vibe:true };
+  let cfg = { w:{min:5,sec:0,inc:0}, b:{min:5,sec:0,inc:0}, same:true, sound:true, vibe:true,
+    colors:true, accent:ACCENTS[0].c, layout:'v' };
   try { const s = JSON.parse(localStorage.getItem('chessclock-cfg')); if (s && s.w && s.b) cfg = Object.assign(cfg, s); } catch(e) {}
+  if (!ACCENTS.some(a => a.c === cfg.accent)) cfg.accent = ACCENTS[0].c;
+  if (cfg.layout !== 'h') cfg.layout = 'v';
   const save = () => { try { localStorage.setItem('chessclock-cfg', JSON.stringify(cfg)); } catch(e) {} };
 
   const LIMITS = { min:[0,599], sec:[0,59], inc:[0,120] };
   const clamp = (f, v) => Math.max(LIMITS[f][0], Math.min(LIMITS[f][1], isNaN(v) ? 0 : Math.round(v)));
+
+  function applyAppearance() {
+    const clk = $('#clock');
+    clk.classList.toggle('colors', !!cfg.colors);
+    clk.classList.toggle('horiz', cfg.layout === 'h');
+    clk.style.setProperty('--accent', cfg.accent);
+  }
 
   function renderSetup() {
     ['w','b'].forEach(p => {
@@ -189,11 +247,16 @@
     $('#swSame').classList.toggle('on', cfg.same);
     $('#swSound').classList.toggle('on', cfg.sound);
     $('#swVibe').classList.toggle('on', cfg.vibe);
+    $('#swColors').classList.toggle('on', cfg.colors);
+    $('#colorOpts').classList.toggle('hidden', !cfg.colors);
+    document.querySelectorAll('.color-opt').forEach(el => el.classList.toggle('on', el.dataset.color === cfg.accent));
+    document.querySelectorAll('#orientOpts button').forEach(el => el.classList.toggle('on', el.dataset.layout === cfg.layout));
     document.querySelectorAll('.preset').forEach((el, i) => {
       const pr = PRESETS[i];
       const match = ['w','b'].every(p => cfg[p].min === pr.min && cfg[p].sec === pr.sec && cfg[p].inc === pr.inc);
       el.classList.toggle('on', match);
     });
+    applyAppearance();
   }
 
   function setField(p, f, v) {
@@ -234,6 +297,22 @@
   $('#swSame').onclick = () => { cfg.same = !cfg.same; if (cfg.same) cfg.b = { ...cfg.w }; save(); renderSetup(); };
   $('#swSound').onclick = () => { cfg.sound = !cfg.sound; save(); renderSetup(); };
   $('#swVibe').onclick = () => { cfg.vibe = !cfg.vibe; save(); renderSetup(); };
+  $('#swColors').onclick = () => { cfg.colors = !cfg.colors; save(); renderSetup(); };
+
+  const co = $('#colorOpts');
+  ACCENTS.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'color-opt';
+    b.dataset.color = a.c;
+    b.style.background = a.c;
+    b.setAttribute('aria-label', a.name);
+    b.title = a.name;
+    b.onclick = () => { cfg.colors = true; cfg.accent = a.c; save(); renderSetup(); };
+    co.appendChild(b);
+  });
+  document.querySelectorAll('#orientOpts button').forEach(btn => {
+    btn.onclick = () => { cfg.layout = btn.dataset.layout; save(); renderSetup(); };
+  });
 
   // ---------- Áudio / vibração / tela ----------
   let actx = null;
@@ -292,12 +371,13 @@
   }
 
   function render() {
+    $('#clock').classList.toggle('live', S.turn !== null || !!S.flagged);
     ['w','b'].forEach(p => {
       const e = els[p];
       e.t.innerHTML = fmt(S.rem[p]);
       e.m.textContent = `${S.moves[p]} ${S.moves[p] === 1 ? 'lance' : 'lances'}`;
-      const isActive = S.turn === p;
-      e.side.classList.toggle('active', isActive && !S.flagged);
+      const isActive = (S.turn === p && !S.flagged) || (S.flagged && S.flagged !== p);
+      e.side.classList.toggle('active', isActive);
       e.side.classList.toggle('idle', !isActive && !S.flagged);
       e.side.classList.toggle('flag', S.flagged === p);
       let st = '';
