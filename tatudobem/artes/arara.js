@@ -1,0 +1,25 @@
+globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};
+globalThis.TATU_ARTES['arara'] = {
+  title: 'Arara',
+  rows: [
+    '..................',
+    '.....BBBBBBBB.....',
+    '...BBBBBBBBBBBB...',
+    '..BBBBBBBBBBBBBB..',
+    '..BBWWBBBBBBWWBB..',
+    '..BBWKBBBBBBWKBB..',
+    '..BBWWBBBBBBWWBB..',
+    '..BBBBBBKKBBBBBB..',
+    '..BBBBBKKKKBBBBB..',
+    '..BBBBKKKKKKBBBB..',
+    '..BBBBBBKKBBBBBB..',
+    '..BBYYYYBBYYYYBB..',
+    '..BBYYYYYYYYYYBB..',
+    '...BBYYYYYYYYBB...',
+    '...BBBBYYYYBBBB...',
+    '....BBBBBBBBBB....',
+    '...BBBBB..BBBBB...',
+    '..................',
+  ],
+  blocks: [ { c:'B', n:25 }, { c:'Y', n:15 }, { c:'K', n:10 }, { c:'B', n:25 }, { c:'W', n:10 }, { c:'Y', n:15 }, { c:'B', n:25 }, { c:'K', n:6 }, { c:'B', n:25 }, { c:'B', n:23 }, { c:'B', n:25 } ],
+};

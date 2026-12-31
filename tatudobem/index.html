@@ -327,118 +327,27 @@
     S: { name:'Areia',    hex:'#efd6a2' },
   };
 
-  const LEVELS = [
-    {
-      title:'Tucano',
-      rows:[
-        '............',
-        '...KKKKKK...',
-        '..KKKKKKKK..',
-        '..KKWKKWKK..',
-        '..KKWKKWKK..',
-        '..KKKKKKKK..',
-        '.KKWWWWWWKK.',
-        '.KOOOOOOOOK.',
-        '..KOOOOOOK..',
-        '..KOOYYOOK..',
-        '...KOYYOK...',
-        '....KKKK....',
-      ],
-      blocks:[ { c:'K', n:25 }, { c:'O', n:20 }, { c:'Y', n:4 }, { c:'K', n:25 }, { c:'W', n:10 } ],
-    },
-    {
-      title:'Gato',
-      rows:[
-        '..............',
-        '.OO........OO.',
-        '.OPO......OPO.',
-        '.OOOO....OOOO.',
-        '.OOOOOOOOOOOO.',
-        '.OOOOOOOOOOOO.',
-        '.OKKOOOOOOKKO.',
-        '.OKWOOOOOOWKO.',
-        '.OOOOOOOOOOOO.',
-        '.OOOOOWWWWOOO.',
-        '.OOOOWWPPWWOO.',
-        '.OOOOWWKKWWOO.',
-        '..OOOWWWWOOO..',
-        '..............',
-      ],
-      blocks:[ { c:'K', n:8 }, { c:'O', n:25 }, { c:'W', n:10 }, { c:'O', n:25 }, { c:'P', n:4 }, { c:'O', n:19 }, { c:'W', n:8 }, { c:'O', n:25 } ],
-    },
-    {
-      title:'Onça',
-      rows:[
-        '................',
-        '..YY........YY..',
-        '..YYY......YYY..',
-        '..YPYY....YYPY..',
-        '.YYYYYYYYYYYYYY.',
-        '.YYKKYYYYYYKKYY.',
-        '.YYKWYYYYYYWKYY.',
-        '.YYYYYKYYKYYYYY.',
-        '.YYYYYYYYYYYYYY.',
-        '.YYKKYYYYYYKKYY.',
-        '.YYYYYYYYYYYYYY.',
-        '..YYWWYYYYWWYY..',
-        '..YYWWWPPWWWYY..',
-        '...YYWWKKWWYY...',
-        '....YYYYYYYY....',
-        '................',
-      ],
-      blocks:[ { c:'Y', n:25 }, { c:'K', n:14 }, { c:'Y', n:25 }, { c:'W', n:10 }, { c:'Y', n:24 }, { c:'P', n:4 }, { c:'Y', n:25 }, { c:'W', n:6 }, { c:'Y', n:25 } ],
-    },
-    {
-      title:'Arara',
-      rows:[
-        '..................',
-        '.....BBBBBBBB.....',
-        '...BBBBBBBBBBBB...',
-        '..BBBBBBBBBBBBBB..',
-        '..BBWWBBBBBBWWBB..',
-        '..BBWKBBBBBBWKBB..',
-        '..BBWWBBBBBBWWBB..',
-        '..BBBBBBKKBBBBBB..',
-        '..BBBBBKKKKBBBBB..',
-        '..BBBBKKKKKKBBBB..',
-        '..BBBBBBKKBBBBBB..',
-        '..BBYYYYBBYYYYBB..',
-        '..BBYYYYYYYYYYBB..',
-        '...BBYYYYYYYYBB...',
-        '...BBBBYYYYBBBB...',
-        '....BBBBBBBBBB....',
-        '...BBBBB..BBBBB...',
-        '..................',
-      ],
-      blocks:[ { c:'B', n:25 }, { c:'Y', n:15 }, { c:'K', n:10 }, { c:'B', n:25 }, { c:'W', n:10 }, { c:'Y', n:15 }, { c:'B', n:25 }, { c:'K', n:6 }, { c:'B', n:25 }, { c:'B', n:23 }, { c:'B', n:25 } ],
-    },
-    {
-      title:'Praia',
-      rows:[
-        '....................',
-        '...YYYY.............',
-        '..YYYYYY............',
-        '..YYYYYY.....GGG....',
-        '...YYYY....GGGGGG...',
-        '....YY....GGNNGGGG..',
-        '...........GNNNG....',
-        'CCCCCCCCCCCCNNCCCCCC',
-        'CCCCCCCCCCCCCNCCCCCC',
-        'CCCCCCCCCCCCCNCCCCCC',
-        'BBBBBBBBBBBBBNBBBBBB',
-        'WWWWWWWWWWWWWNBWWWWW',
-        'BBBBBBBBBBBBBNBBBBBB',
-        'SSSSSSSSSSSSSNSSSSSS',
-        'SSSSSSSSSSSSSNSSSSSS',
-        'SSSSSSSSSSSSNSSSSSSS',
-        'SSSSSSSSSSSSSSSSSSSS',
-        'SSSSSSSSSSSSSSSSSSSS',
-        'SSSSSSSSSSSSSSSSSSSS',
-        '....................',
-      ],
-      blocks:[ { c:'C', n:25 }, { c:'S', n:25 }, { c:'B', n:20 }, { c:'Y', n:22 }, { c:'G', n:17 }, { c:'S', n:25 }, { c:'N', n:15 }, { c:'W', n:18 }, { c:'C', n:16 }, { c:'S', n:25 }, { c:'B', n:19 }, { c:'C', n:15 }, { c:'S', n:17 }, { c:'S', n:25 } ],
-    },
-  ];
+  let LEVELS = [];
+
+  function carregarScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = res;
+      s.onerror = () => rej(new Error(src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function carregarArtes() {
+    await carregarScript('artes/homologadas.js');
+    const ids = globalThis.TATU_HOMOLOGADAS || [];
+    await Promise.all(ids.map(id => carregarScript(`artes/${id}.js`)));
+    const reg = globalThis.TATU_ARTES || {};
+    const ausentes = ids.filter(id => !reg[id]);
+    if (ausentes.length) throw new Error(ausentes.join(', '));
+    return ids.map(id => reg[id]);
+  }
 
   const BOOST_TIME = 120000;
   const BOOST_MULT = 2;
@@ -465,7 +374,7 @@
     } catch (e) {}
     return { unlocked: 1, done: 0, muted: false };
   }
-  let progress = loadProgress();
+  let progress = { unlocked: 1, done: 0 };
   function saveProgress() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) {}
   }
@@ -1169,7 +1078,8 @@
     window.__tatuTest = {
       get S() { return S; },
       get progress() { return progress; },
-      LEVELS, PALETTE,
+      get LEVELS() { return LEVELS; },
+      PALETTE,
       exposedColors() {
         const out = new Set();
         for (let r = 0; r < S.gridH; r++) for (let c = 0; c < S.gridW; c++) {
@@ -1182,8 +1092,22 @@
     };
   }
 
-  requestAnimationFrame(frame);
-  renderMenu();
+  async function bootstrap() {
+    try {
+      LEVELS = await carregarArtes();
+    } catch (e) {
+      const grid = $('#levelGrid');
+      grid.replaceChildren();
+      const aviso = document.createElement('p');
+      aviso.textContent = `Não foi possível carregar as artes (${e.message}).`;
+      grid.append(aviso);
+      return;
+    }
+    progress = loadProgress();
+    requestAnimationFrame(frame);
+    renderMenu();
+  }
+  bootstrap();
 })();
 </script>
 </body>

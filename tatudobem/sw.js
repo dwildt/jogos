@@ -1,4 +1,4 @@
-const CACHE = 'tatudobem-v1';
+const CACHE = 'tatudobem-v2';
 const ASSETS = [
   './index.html',
   './manifest.webmanifest',
@@ -29,8 +29,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const scope = new URL('./', self.location.href).href;
-  const isNav = req.mode === 'navigate' && req.url.startsWith(scope);
-  if (!ASSETS.includes(req.url) && !isNav) return;
+  if (!req.url.startsWith(scope)) return;
+  const isNav = req.mode === 'navigate';
   e.respondWith(
     fetch(req)
       .then(res => {
@@ -40,6 +40,6 @@ self.addEventListener('fetch', e => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(r => r || caches.match(ASSETS[0])))
+      .catch(() => caches.match(req).then(r => r || (isNav ? caches.match(ASSETS[0]) : Response.error())))
   );
 });
