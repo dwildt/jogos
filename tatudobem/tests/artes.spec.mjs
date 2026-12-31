@@ -25,7 +25,7 @@ test.describe('Tatu do Bem — artes externas', () => {
     page.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
     await page.goto(`file://${path.join(raizRepo, 'tatudobem', 'index.html')}`);
     await expect(page.locator('#menu h1')).toHaveText('Tatu do Bem');
-    await expect(page.locator('#levelGrid .lvl-btn')).toHaveCount(5);
+    await expect(page.locator('#levelGrid .lvl-btn')).toHaveCount(20);
     expect(erros).toEqual([]);
   });
 });
