@@ -838,7 +838,7 @@
 
     for (const block of S.slots) {
       if (!block || block.n <= 0) continue;
-      while (block.pending < Math.min(2, block.n)) {
+      while (block.pending < block.n) {
         const target = findTarget(block.c);
         if (!target) break;
         spawnCapy(block, target);
