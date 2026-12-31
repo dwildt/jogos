@@ -114,7 +114,14 @@
     font-variant-numeric:tabular-nums; font-weight:800; font-size:20px; background:rgba(0,0,0,.28);
     padding:6px 10px; border-radius:10px; min-width:66px; text-align:center; flex-shrink:0;
   }
-  .timer.warn{ background:#7a2016; color:#ffe1d2; }
+  .timer.draining{ background:#7a5216; color:#fff3d2; }
+  .timer.empty{ opacity:.55; }
+  .speed-btn{
+    height:40px; min-width:46px; padding:0 8px; border-radius:12px; border:none;
+    background:rgba(255,255,255,.1); color:var(--cream); font-weight:900; font-size:15px; flex-shrink:0;
+  }
+  .speed-btn.on{ background:var(--amber); color:#3a2513; }
+  .speed-btn:disabled{ opacity:.4; }
 
   .board-area{ display:flex; flex-direction:column; align-items:center; position:relative; width:100%; flex:0 0 auto; }
   .board-frame{
@@ -258,7 +265,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg>
     </button>
     <div class="lvl-info"><span class="n" id="lvlNum">Fase 1</span><b id="lvlTheme">Tucano</b></div>
-    <div class="timer" id="timer" role="timer" aria-label="Tempo restante">2:00</div>
+    <div class="timer" id="timer" role="timer" aria-label="Turbo 2x restante">2:00</div>
+    <button id="btnSpeed" class="speed-btn" type="button" aria-label="Ativar turbo 2x" aria-pressed="false">2×</button>
     <button id="btnSound" class="icon-btn" type="button" aria-label="Desligar som">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="waves" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="x" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -432,10 +440,10 @@
     },
   ];
 
-  const LEVEL_TIME = 120000;
-  const SPEED = 2;
+  const BOOST_TIME = 120000;
+  const BOOST_MULT = 2;
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DUR = { go: (REDUCED ? 120 : 440) / SPEED, back: (REDUCED ? 80 : 360) / SPEED };
+  const STEP = { go: REDUCED ? 18 : 90, back: REDUCED ? 14 : 72 };
   const STORE_KEY = 'tatu-do-bem-v1';
   const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -500,7 +508,7 @@
     grid: [], total: 0, remaining: 0,
     tray: [], slots: [], capys: [], reserved: new Set(),
     started: false, paused: false, finished: null, powerUsed: false,
-    timeLeft: LEVEL_TIME, view: null, dpr: 1,
+    boostLeft: BOOST_TIME, boost: false, view: null, dpr: 1,
   };
 
   const canvas = $('#board');
@@ -516,23 +524,82 @@
     }
     return false;
   }
+  function computeReach() {
+    const W = S.gridW, H = S.gridH;
+    const total = (H + 1) * W;
+    const dist = new Int32Array(total).fill(-1);
+    const prev = new Int32Array(total).fill(-1);
+    const startId = H * W + Math.floor(W / 2);
+    dist[startId] = 0;
+    const q = [startId];
+    for (let qi = 0; qi < q.length; qi++) {
+      const id = q[qi];
+      const r = Math.floor(id / W), c = id % W;
+      const d = dist[id] + 1;
+      const add = nid => { if (dist[nid] === -1) { dist[nid] = d; prev[nid] = id; q.push(nid); } };
+      if (r === H) {
+        if (c > 0) add(H * W + c - 1);
+        if (c < W - 1) add(H * W + c + 1);
+        if (S.grid[H - 1][c] === null) add((H - 1) * W + c);
+      } else {
+        if (r > 0 && S.grid[r - 1][c] === null) add((r - 1) * W + c);
+        if (r < H - 1 && S.grid[r + 1][c] === null) add((r + 1) * W + c);
+        if (r === H - 1) add(H * W + c);
+        if (c > 0 && S.grid[r][c - 1] === null) add(r * W + c - 1);
+        if (c < W - 1 && S.grid[r][c + 1] === null) add(r * W + c + 1);
+      }
+    }
+    S.reach = { dist, prev, W, H };
+  }
+
   function findTarget(color) {
-    let best = null, bestScore = -Infinity;
-    const mid = (S.gridW - 1) / 2;
-    for (let r = 0; r < S.gridH; r++) {
-      for (let c = 0; c < S.gridW; c++) {
+    const R = S.reach;
+    if (!R) return null;
+    const W = S.gridW, H = S.gridH;
+    let best = null, bestScore = Infinity;
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
         if (S.grid[r][c] !== color) continue;
         if (S.reserved.has(r + ',' + c)) continue;
         if (!isExposed(r, c)) continue;
-        const score = r * 10 - Math.abs(c - mid);
-        if (score > bestScore) { bestScore = score; best = { r, c }; }
+        let stand = -1, bestD = Infinity;
+        const tryId = nid => { const d = R.dist[nid]; if (d >= 0 && d < bestD) { bestD = d; stand = nid; } };
+        if (r > 0 && S.grid[r - 1][c] === null) tryId((r - 1) * W + c);
+        if (r < H - 1 && S.grid[r + 1][c] === null) tryId((r + 1) * W + c);
+        if (r === H - 1) tryId(H * W + c);
+        if (c > 0 && S.grid[r][c - 1] === null) tryId(r * W + c - 1);
+        if (c < W - 1 && S.grid[r][c + 1] === null) tryId(r * W + c + 1);
+        if (stand === -1) continue;
+        const score = bestD * 1000 + r * 10 - Math.abs(c - (W - 1) / 2);
+        if (score < bestScore) { bestScore = score; best = { r, c, stand }; }
       }
     }
     return best;
   }
-  function holePos() {
+
+  function pathPoints(target) {
+    const R = S.reach, W = R.W, H = R.H;
+    const home = homePos(), cell = S.view.cell;
+    const pts = [{ x: home.x, y: home.y }];
+    const nodes = [];
+    let id = target.stand;
+    while (id !== -1) { nodes.push(id); id = R.prev[id]; }
+    nodes.reverse();
+    for (const nid of nodes) {
+      const r = Math.floor(nid / W), c = nid % W;
+      const x = (c + 0.5) * cell;
+      const y = r === H ? home.y : (r + 0.5) * cell;
+      const last = pts[pts.length - 1];
+      if (Math.abs(last.x - x) < 0.01 && Math.abs(last.y - y) < 0.01) continue;
+      pts.push({ x, y });
+    }
+    pts.push({ x: (target.c + 0.5) * cell, y: (target.r + 0.5) * cell });
+    return pts;
+  }
+  function homePos() {
     const v = S.view;
-    return { x: v.cssW / 2, y: v.boardH + v.yardH * 0.52 };
+    const baseY = v.boardH + v.yardH - 8;
+    return { x: v.cssW / 2, y: baseY - 8 };
   }
 
   // ---------- Desenho ----------
@@ -554,7 +621,7 @@
     const cssW = Math.floor(Math.min(areaW - 28, maxH));
     const cell = cssW / S.gridW;
     const boardH = cell * S.gridH;
-    const yardH = Math.max(48, Math.min(76, cssW * 0.19));
+    const yardH = Math.max(56, Math.min(84, cssW * 0.22));
     const cssH = boardH + yardH;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     S.dpr = dpr;
@@ -605,12 +672,32 @@
       }
     }
 
-    const hole = holePos();
-    g.fillStyle = 'rgba(0,0,0,.18)';
-    g.beginPath(); g.ellipse(hole.x, hole.y + 4, Math.min(52, v.cssW * 0.16), v.yardH * 0.3, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#2a190c';
-    g.beginPath(); g.ellipse(hole.x, hole.y, Math.min(46, v.cssW * 0.14), v.yardH * 0.26, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#6b4424'; g.lineWidth = 2; g.stroke();
+    const home = homePos();
+    const cx = home.x;
+    const baseY = v.boardH + v.yardH - 8;
+    const hw = Math.min(66, v.cssW * 0.2);
+    const hh = Math.min(30, v.yardH * 0.42);
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    g.beginPath(); g.ellipse(cx, baseY, hw * 0.68, 5, 0, 0, Math.PI * 2); g.fill();
+    const roofY = baseY - hh;
+    g.fillStyle = '#f7efdc';
+    rrect(g, cx - hw / 2, roofY, hw, hh, 6); g.fill();
+    g.strokeStyle = '#5d3a1d'; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#c9694a';
+    g.beginPath();
+    g.moveTo(cx - hw / 2 - 6, roofY);
+    g.lineTo(cx, roofY - hh * 0.72);
+    g.lineTo(cx + hw / 2 + 6, roofY);
+    g.closePath(); g.fill(); g.stroke();
+    const dw = Math.max(16, hw * 0.32), dh = Math.min(hh * 0.82, hh - 4);
+    g.fillStyle = '#5d3a1d';
+    g.beginPath();
+    g.moveTo(cx - dw / 2, baseY - 1);
+    g.lineTo(cx - dw / 2, baseY - dh + dw / 2);
+    g.quadraticCurveTo(cx - dw / 2, baseY - dh, cx, baseY - dh);
+    g.quadraticCurveTo(cx + dw / 2, baseY - dh, cx + dw / 2, baseY - dh + dw / 2);
+    g.lineTo(cx + dw / 2, baseY - 1);
+    g.closePath(); g.fill();
   }
 
   function drawCapy(g, k, ts) {
@@ -655,19 +742,34 @@
 
   // ---------- Regras ----------
   function spawnCapy(block, target) {
-    const v = S.view, cell = v.cell;
-    const hole = holePos();
-    const tx = (target.c + 0.5) * cell;
-    const ty = (target.r + 0.5) * cell;
-    block.busy = true;
+    const cell = S.view.cell;
+    const pts = pathPoints(target);
+    block.pending++;
     S.reserved.add(target.r + ',' + target.c);
     S.capys.push({
       r: target.r, c: target.c, color: block.c, block,
-      hx: hole.x, hy: hole.y, tx, ty, x: hole.x, y: hole.y,
-      phase: 'go', t: 0, durGo: DUR.go, durBack: DUR.back,
+      path: pts, stepGo: STEP.go, stepBack: STEP.back,
+      phase: 'go', t: 0,
+      x: pts[0].x, y: pts[0].y,
       size: Math.max(18, Math.min(32, cell * 0.95)),
-      face: tx >= hole.x ? 1 : -1, hop: 0,
+      face: 1, hop: 0,
     });
+  }
+
+  function moveCapy(k, dt, forward) {
+    const n = k.path.length - 1;
+    const total = n * (forward ? k.stepGo : k.stepBack);
+    k.t += dt;
+    const p = Math.min(1, total > 0 ? k.t / total : 1);
+    const f = p * n;
+    const i = Math.min(n - 1, Math.floor(f));
+    const a = k.path[i], b = k.path[i + 1];
+    const frac = Math.min(1, f - i);
+    k.x = a.x + (b.x - a.x) * frac;
+    k.y = a.y + (b.y - a.y) * frac;
+    if (b.x !== a.x) k.face = b.x > a.x ? 1 : -1;
+    k.hop = REDUCED ? 0 : Math.abs(Math.sin(frac * Math.PI)) * k.size * 0.12;
+    return p >= 1;
   }
 
   function chomp(k) {
@@ -678,6 +780,7 @@
     S.remaining--;
     const b = k.block;
     if (b) {
+      b.pending = Math.max(0, b.pending - 1);
       b.n = Math.max(0, b.n - 1);
       if (b.n === 0) {
         const si = S.slots.indexOf(b);
@@ -689,6 +792,7 @@
         updateSlotNumber(b);
       }
     }
+    computeReach();
     drawBoardLayer();
     updateRemainingUI();
     evaluate();
@@ -698,7 +802,7 @@
     if (S.finished) return;
     if (S.remaining === 0) { endGame('win'); return; }
     if (S.capys.some(k => k.phase === 'go')) return;
-    const progressPossible = S.slots.some(b => b && b.n > 0 && (b.busy || findTarget(b.c)));
+    const progressPossible = S.slots.some(b => b && b.n > 0 && (b.pending > 0 || findTarget(b.c)));
     if (progressPossible) return;
     const freeSlot = S.slots.includes(null);
     if (freeSlot && S.tray.length > 0) return;
@@ -706,36 +810,25 @@
   }
 
   function update(dt) {
-    S.timeLeft -= dt;
-    if (S.timeLeft <= 0) {
-      S.timeLeft = 0;
-      updateTimerUI();
-      endGame('time');
-      return;
+    if (S.boost) {
+      S.boostLeft = Math.max(0, S.boostLeft - dt);
+      if (S.boostLeft === 0) S.boost = false;
     }
     updateTimerUI();
+    const moveDt = dt * (S.boost ? BOOST_MULT : 1);
 
     for (let i = S.capys.length - 1; i >= 0; i--) {
       const k = S.capys[i];
-      k.t += dt;
       if (k.phase === 'go') {
-        const p = Math.min(1, k.t / k.durGo);
-        k.x = k.hx + (k.tx - k.hx) * p;
-        k.y = k.hy + (k.ty - k.hy) * p;
-        k.hop = REDUCED ? 0 : Math.abs(Math.sin(p * Math.PI * 3)) * k.size * 0.16;
-        if (p >= 1) {
+        if (moveCapy(k, moveDt, true)) {
           chomp(k);
           if (S.finished) return;
-          k.phase = 'back'; k.t = 0; k.x = k.tx; k.y = k.ty;
-          k.face = k.hx >= k.tx ? 1 : -1;
+          k.phase = 'back';
+          k.path.reverse();
+          k.t = 0;
         }
       } else {
-        const p = Math.min(1, k.t / k.durBack);
-        k.x = k.tx + (k.hx - k.tx) * p;
-        k.y = k.ty + (k.hy - k.ty) * p;
-        k.hop = REDUCED ? 0 : Math.abs(Math.sin(p * Math.PI * 3)) * k.size * 0.13;
-        if (p >= 1) {
-          if (k.block) k.block.busy = false;
+        if (moveCapy(k, moveDt, false)) {
           S.capys.splice(i, 1);
           evaluate();
           if (S.finished) return;
@@ -744,9 +837,12 @@
     }
 
     for (const block of S.slots) {
-      if (!block || block.busy || block.n <= 0) continue;
-      const target = findTarget(block.c);
-      if (target) spawnCapy(block, target);
+      if (!block || block.n <= 0) continue;
+      while (block.pending < Math.min(2, block.n)) {
+        const target = findTarget(block.c);
+        if (!target) break;
+        spawnCapy(block, target);
+      }
     }
   }
 
@@ -770,7 +866,7 @@
   }
   function updateSlotNumber(block) {
     if (block._numEl) block._numEl.textContent = block.n;
-    if (block._slotEl) block._slotEl.setAttribute('aria-label', `Nicho: bloco ${PALETTE[block.c].name}, ${block.n} pixels restantes`);
+    if (block._slotEl) block._slotEl.setAttribute('aria-label', `Nicho ${block._slotIndex}: bloco ${PALETTE[block.c].name}, ${block.n} pixels restantes`);
   }
   function renderSlots() {
     const wrap = $('#slots');
@@ -780,6 +876,7 @@
       slot.className = 'slot' + (b ? ' filled' : '');
       if (b) {
         b._slotEl = slot;
+        b._slotIndex = i + 1;
         slot.setAttribute('aria-label', `Nicho ${i + 1}: bloco ${PALETTE[b.c].name}, ${b.n} pixels restantes`);
         const el = buildBlockEl(b, true);
         el.classList.add('slot-block');
@@ -822,9 +919,24 @@
   }
   let lastTimerText = '';
   function updateTimerUI() {
-    const txt = fmtTime(S.timeLeft);
+    const txt = fmtTime(S.boostLeft);
     if (txt !== lastTimerText) { lastTimerText = txt; $('#timer').textContent = txt; }
-    $('#timer').classList.toggle('warn', S.timeLeft <= 20000 && S.started && !S.finished);
+    const timer = $('#timer');
+    timer.classList.toggle('draining', S.boost);
+    timer.classList.toggle('empty', S.boostLeft <= 0);
+    const b = $('#btnSpeed');
+    b.classList.toggle('on', S.boost);
+    b.setAttribute('aria-pressed', S.boost ? 'true' : 'false');
+    b.setAttribute('aria-label', S.boost ? 'Desligar turbo 2x' : 'Ativar turbo 2x');
+    b.disabled = !!S.finished || S.boostLeft <= 0;
+  }
+
+  function toggleBoost() {
+    if (S.screen !== 'game' || S.finished) return;
+    if (!S.boost && S.boostLeft <= 0) return;
+    S.boost = !S.boost;
+    updateTimerUI();
+    live(S.boost ? 'Turbo 2x ligado' : 'Turbo 2x desligado');
   }
   function live(msg) { $('#live').textContent = msg; }
 
@@ -885,8 +997,6 @@
       progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, S.levelIdx + 2));
       saveProgress();
       live(`Fase concluída: ${S.level.title}`);
-    } else if (result === 'time') {
-      live('Tempo esgotado');
     } else {
       live('Sem saída');
     }
@@ -913,19 +1023,14 @@
     const last = S.levelIdx === LEVELS.length - 1;
     if (result === 'win') {
       h.textContent = 'Fase concluída!';
-      const left = fmtTime(S.timeLeft);
+      const left = fmtTime(S.boostLeft);
       p.textContent = last
-        ? `Você limpou todas as cinco artes! ${S.level.title} ficou pronta com ${left} de sobra.`
-        : `${S.level.title} ficou pronta! Sobraram ${left} no relógio.`;
+        ? `Você limpou todas as cinco artes! Sobrou ${left} de turbo no fim.`
+        : `${S.level.title} ficou pronta! Sobrou ${left} de turbo.`;
       if (!last) actions.append(mkBtn('Próxima fase', 'primary', () => startLevel(S.levelIdx + 1)));
       else actions.append(mkBtn('Voltar ao início', 'primary', showMenu));
       actions.append(mkBtn('Jogar de novo', 'secondary', () => startLevel(S.levelIdx)));
       if (!last) actions.append(mkBtn('Menu', 'secondary', showMenu));
-    } else if (result === 'time') {
-      h.textContent = 'Tempo esgotado!';
-      p.textContent = 'As capivaras não conseguiram terminar a arte a tempo. Tente de novo!';
-      actions.append(mkBtn('Tentar de novo', 'primary', () => startLevel(S.levelIdx)));
-      actions.append(mkBtn('Menu', 'secondary', showMenu));
     } else {
       h.textContent = 'Sem saída!';
       p.textContent = 'Os nichos ficaram presos com blocos sem pixels expostos. Tente outra ordem!';
@@ -946,15 +1051,17 @@
     S.total = 0;
     for (const row of S.grid) for (const cell of row) if (cell) S.total++;
     S.remaining = S.total;
-    S.tray = L.blocks.map((b, i) => ({ id: i + 1, c: b.c, n: b.n, busy: false }));
+    S.tray = L.blocks.map((b, i) => ({ id: i + 1, c: b.c, n: b.n, pending: 0 }));
     S.slots = [null, null, null, null];
     S.capys = [];
     S.reserved = new Set();
+    computeReach();
     S.started = false;
     S.paused = document.hidden;
     S.finished = null;
     S.powerUsed = false;
-    S.timeLeft = LEVEL_TIME;
+    S.boostLeft = BOOST_TIME;
+    S.boost = false;
     S.screen = 'game';
     lastTimerText = '';
     lastTs = 0;
@@ -1017,7 +1124,7 @@
     if (S.screen === 'game') {
       const dt = Math.min(100, ts - lastTs);
       lastTs = ts;
-      if (dt > 0 && S.started && !S.paused && !S.finished) update(dt);
+      if (dt > 0 && !S.paused && !S.finished) update(dt);
       draw(ts);
     }
     requestAnimationFrame(frame);
@@ -1032,6 +1139,7 @@
   $('#btnSound').onclick = toggleSound;
   $('#btnSoundMenu').onclick = toggleSound;
   $('#btnPower').onclick = usePower;
+  $('#btnSpeed').onclick = toggleBoost;
 
   document.addEventListener('visibilitychange', () => {
     S.paused = document.hidden;
@@ -1061,7 +1169,7 @@
         }
         return [...out];
       },
-      startLevel, showMenu, placeBlock, usePower,
+      startLevel, showMenu, placeBlock, usePower, toggleBoost,
     };
   }
 
