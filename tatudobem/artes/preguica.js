@@ -1,0 +1,25 @@
+globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};
+globalThis.TATU_ARTES['preguica'] = {
+  title: 'Preguiça',
+  rows: [
+    'GGGGGGGGGGGGGGGGGG',
+    '...NN........NN...',
+    '...NN........NN...',
+    '...NNNNNNNNNNNN...',
+    '..NNSSSSSSSSSSNN..',
+    '.NNSSSSSSSSSSSSNN.',
+    '.NSSKKSSSSSSKKSSN.',
+    '.NSSKKSSSSSSKKSSN.',
+    '.NSSSSSSKKSSSSSSN.',
+    '.NSSSSSKKKKSSSSSN.',
+    '..NNSSSSSSSSSSNN..',
+    '...NNNNSSNNNNNN...',
+    '....NNNNNNNNNN....',
+    '.....NNNNNNNN.....',
+    '......NNNNNN......',
+    '.......NNNN.......',
+    '..................',
+    '..................',
+  ],
+  blocks: [ { c:'N', n:25 }, { c:'S', n:25 }, { c:'N', n:25 }, { c:'S', n:25 }, { c:'N', n:25 }, { c:'S', n:25 }, { c:'G', n:18 }, { c:'K', n:14 }, { c:'N', n:3 }, { c:'S', n:1 } ],
+};

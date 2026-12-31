@@ -1,0 +1,27 @@
+globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};
+globalThis.TATU_ARTES['gaviao-real'] = {
+  title: 'Gavião-real',
+  rows: [
+    '....................',
+    '..K.K.K.K.K.K.K.K...',
+    '...KKKKKKKKKKKKKK...',
+    '..KKWWWWWWWWWWWWKK..',
+    '..KWWKKWWWWWWKKWWK..',
+    '..KWWKKWWWWWWKKWWK..',
+    '..KWWWWWWYYWWWWWWK..',
+    '..KWWWWWYYYYWWWWWK..',
+    '...KWWWWYYWWWWWWK...',
+    '....KWWWWWWWWWWK....',
+    '.....KKWWWWWWKK.....',
+    '......KKKKKKKK......',
+    '.....KWWWWWWWWK.....',
+    '.....KKKKKKKKKK.....',
+    '.....KWWWWWWWWK.....',
+    '.....KKKKKKKKKK.....',
+    '......KWWWWWWK......',
+    '.......KKKKKK.......',
+    '....................',
+    '....................',
+  ],
+  blocks: [ { c:'W', n:25 }, { c:'K', n:25 }, { c:'W', n:25 }, { c:'K', n:25 }, { c:'W', n:25 }, { c:'K', n:25 }, { c:'W', n:25 }, { c:'K', n:15 }, { c:'Y', n:8 }, { c:'W', n:2 } ],
+};
