@@ -5,11 +5,17 @@
   "description": "Coleção de jogos educacionais",
   "scripts": {
     "start": "npx --yes serve . -l 8000",
-    "dev": "npm start"
+    "dev": "npm start",
+    "test": "playwright test",
+    "test:tatudobem": "playwright test tests/tatudobem",
+    "test:xadrez": "playwright test tests/xadrez"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dwildt/jogos.git"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
 }

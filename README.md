@@ -26,6 +26,20 @@ npm start
 
 Abre em `http://localhost:8000`. É o único comando — não precisa instalar nada antes, o `npx` cuida disso.
 
+## Testes
+
+Os testes de navegador ficam em `tests/` e usam [Playwright](https://playwright.dev/).
+
+```bash
+npm install                       # instala o @playwright/test (devDependency)
+npx playwright install chromium   # baixa o navegador de teste (uma vez)
+npm test                          # roda tudo (Tatu do Bem e Relógio de Xadrez)
+npm run test:tatudobem            # só o Tatu do Bem
+npm run test:xadrez               # só o Relógio de Xadrez
+```
+
+Os testes sobem um servidor estático próprio em `tests/static-server.mjs` (porta 4173) e não dependem do `npm start`.
+
 ## Adicionando um jogo
 
 1. Copie um bloco `<a class="game-card">` no [index.html](index.html) e ajuste link, ícone, título e descrição.
