@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xadrez">
 <title>Relógio de Xadrez</title>
+<link rel="manifest" href="./xadrez.webmanifest">
+<link rel="icon" href="./xadrez/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./xadrez/apple-touch-icon.png">
 <style>
   :root { --b:#000; --w:#fff; --g:#8a8a8a; --accent:#4ade80; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -489,6 +494,10 @@
     $('#setup').classList.add('hidden'); $('#clock').classList.remove('hidden');
     newGame();
   };
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./xadrez-sw.js').catch(() => {}); });
+  }
 
   // evita zoom por gesto no iOS
   document.addEventListener('gesturestart', e => e.preventDefault());

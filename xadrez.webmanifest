@@ -1,0 +1,19 @@
+{
+  "id": "./xadrez.html",
+  "name": "Relógio de Xadrez",
+  "short_name": "Xadrez",
+  "description": "Cronômetro para partidas de xadrez",
+  "lang": "pt-BR",
+  "start_url": "./xadrez.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "./xadrez/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./xadrez/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./xadrez/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./xadrez/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
