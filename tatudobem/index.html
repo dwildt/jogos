@@ -1045,9 +1045,13 @@
     const L = LEVELS[idx];
     S.levelIdx = idx;
     S.level = L;
-    S.gridW = L.rows[0].length;
-    S.gridH = L.rows.length;
-    S.grid = L.rows.map(row => [...row].map(ch => ch === '.' ? null : ch));
+    S.gridW = L.rows[0].length + 2;
+    S.gridH = L.rows.length + 2;
+    S.grid = [new Array(S.gridW).fill(null)];
+    for (const row of L.rows) {
+      S.grid.push([null, ...[...row].map(ch => ch === '.' ? null : ch), null]);
+    }
+    S.grid.push(new Array(S.gridW).fill(null));
     S.total = 0;
     for (const row of S.grid) for (const cell of row) if (cell) S.total++;
     S.remaining = S.total;
