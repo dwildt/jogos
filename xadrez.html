@@ -224,11 +224,13 @@
     { c:'#800020', name:'Bordô' },
   ];
 
+  const DEFAULT_ACCENT = ACCENTS.find(a => a.name === 'Laranja').c;
+
   // ---------- Estado de configuração ----------
-  let cfg = { w:{min:5,sec:0,inc:0}, b:{min:5,sec:0,inc:0}, same:true, sound:true, vibe:true,
-    colors:true, accent:ACCENTS[0].c, layout:'v' };
+  let cfg = { w:{min:10,sec:0,inc:0}, b:{min:10,sec:0,inc:0}, same:true, sound:true, vibe:true,
+    colors:true, accent:DEFAULT_ACCENT, layout:'v' };
   try { const s = JSON.parse(localStorage.getItem('chessclock-cfg')); if (s && s.w && s.b) cfg = Object.assign(cfg, s); } catch(e) {}
-  if (!ACCENTS.some(a => a.c === cfg.accent)) cfg.accent = ACCENTS[0].c;
+  if (!ACCENTS.some(a => a.c === cfg.accent)) cfg.accent = DEFAULT_ACCENT;
   if (cfg.layout !== 'h') cfg.layout = 'v';
   const save = () => { try { localStorage.setItem('chessclock-cfg', JSON.stringify(cfg)); } catch(e) {} };
 
