@@ -141,6 +141,21 @@ test.describe('Tatu do Bem — regras e tabuleiro', () => {
     expect(info.color).toBe(pick.c);
   });
 
+  test('capivaras saem da casinha uma por vez', async ({ page }) => {
+    await openLevel1(page);
+    const pick = await pickExposedBlock(page, 3);
+    test.skip(!pick, 'a fase 1 não tem cor com 3 pixels expostos de início');
+    await page.evaluate(id => window.__tatuTest.placeBlock(id), pick.id);
+    await page.waitForFunction(() => window.__tatuTest.S.capys.length > 0);
+    const first = await page.evaluate(() => ({
+      n: window.__tatuTest.S.capys.length,
+      cooldown: window.__tatuTest.S.spawnCooldown,
+    }));
+    expect(first.n).toBe(1);
+    expect(first.cooldown).toBeGreaterThan(0);
+    await expect.poll(async () => (await tatuState(page)).capys.length).toBeGreaterThan(1);
+  });
+
   test('várias capivaras da mesma cor saem quando há pixels livres', async ({ page }) => {
     await openLevel1(page);
     const pick = await pickExposedBlock(page, 2);

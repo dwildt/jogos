@@ -442,6 +442,7 @@
 
   const BOOST_TIME = 120000;
   const BOOST_MULT = 2;
+  const SPAWN_GAP = 180;
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP = { go: REDUCED ? 18 : 90, back: REDUCED ? 14 : 72 };
   const STORE_KEY = 'tatu-do-bem-v1';
@@ -508,7 +509,7 @@
     grid: [], total: 0, remaining: 0,
     tray: [], slots: [], capys: [], reserved: new Set(),
     started: false, paused: false, finished: null, powerUsed: false,
-    boostLeft: BOOST_TIME, boost: false, view: null, dpr: 1,
+    boostLeft: BOOST_TIME, boost: false, spawnCooldown: 0, view: null, dpr: 1,
   };
 
   const canvas = $('#board');
@@ -836,12 +837,15 @@
       }
     }
 
-    for (const block of S.slots) {
-      if (!block || block.n <= 0) continue;
-      while (block.pending < block.n) {
+    if (S.spawnCooldown > 0) S.spawnCooldown = Math.max(0, S.spawnCooldown - moveDt);
+    if (S.spawnCooldown === 0) {
+      for (const block of S.slots) {
+        if (!block || block.n <= 0 || block.pending >= block.n) continue;
         const target = findTarget(block.c);
-        if (!target) break;
+        if (!target) continue;
         spawnCapy(block, target);
+        S.spawnCooldown = SPAWN_GAP;
+        break;
       }
     }
   }
@@ -1066,6 +1070,7 @@
     S.powerUsed = false;
     S.boostLeft = BOOST_TIME;
     S.boost = false;
+    S.spawnCooldown = 0;
     S.screen = 'game';
     lastTimerText = '';
     lastTs = 0;
