@@ -90,11 +90,13 @@ test.describe('Tatu do Bem — conversor imagem → pixel art', () => {
     await page.goto(URL_TOOL);
     await page.evaluate(runInPage, { title: 'Tucano Teste', n: 12, removeBg: true });
     const out = await page.locator('#out').inputValue();
+    expect(out).toContain("globalThis.TATU_ARTES['tucano-teste']");
     expect(out).toContain("title:'Tucano Teste'");
     expect(out).toContain('rows:[');
     expect(out).toContain("blocks:[ { c:'");
     await expect(page.locator('#pixCanvas')).toBeVisible();
     await expect(page.locator('#btnCopy')).toBeEnabled();
+    await expect(page.locator('#btnDownload')).toBeEnabled();
     await expect(page.locator('#stats')).toContainText('Grade 12×12');
     await expect(page.locator('#stats')).toContainText('blocos');
   });

@@ -111,9 +111,10 @@
         <textarea id="out" readonly spellcheck="false" aria-label="Trecho LEVELS gerado"></textarea>
         <div class="row" style="margin-top:10px">
           <button type="button" id="btnCopy" disabled>Copiar</button>
+          <button type="button" id="btnDownload" disabled>Baixar .js</button>
           <span id="copied" hidden>Copiado!</span>
         </div>
-        <p class="hint">Invariante garantida: soma dos <code>blocks</code> por cor = total de pixels da cor; cada bloco tem n ≤ 25.</p>
+        <p class="hint">Salve o arquivo em <code>tatudobem/artes/</code> e acrescente o id (nome do arquivo sem <code>.js</code>) à lista de <code>artes/homologadas.js</code>. Invariante garantida: soma dos <code>blocks</code> por cor = total de pixels da cor; cada bloco tem n ≤ 25.</p>
       </div>
     </div>
   </div>
@@ -344,14 +345,21 @@
     return String(t).replace(/['\\]/g, m => '\\' + m);
   }
 
+  function slug(t) {
+    return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'nova-fase';
+  }
+
   function renderOutput() {
     const res = state.result;
     const out = $('#out');
-    if (!res) { out.value = ''; $('#btnCopy').disabled = true; return; }
+    if (!res) { out.value = ''; $('#btnCopy').disabled = true; $('#btnDownload').disabled = true; return; }
+    const id = slug(res.title);
     const rows = res.rows.map(r => `    '${r}',`).join('\n');
     const blocks = res.blocks.map(b => `{ c:'${b.c}', n:${b.n} }`).join(', ');
-    out.value = `{\n  title:'${escTitle(res.title)}',\n  rows:[\n${rows}\n  ],\n  blocks:[ ${blocks} ],\n},`;
+    out.value = `globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};\nglobalThis.TATU_ARTES['${id}'] = {\n  title:'${escTitle(res.title)}',\n  rows:[\n${rows}\n  ],\n  blocks:[ ${blocks} ],\n};\n`;
     $('#btnCopy').disabled = false;
+    $('#btnDownload').disabled = false;
   }
 
   function buildSwatches() {
@@ -466,6 +474,19 @@
     }
     $('#copied').hidden = false;
     setTimeout(() => { $('#copied').hidden = true; }, 1600);
+  });
+
+  $('#btnDownload').addEventListener('click', () => {
+    const id = slug(state.result.title);
+    const blob = new Blob([$('#out').value], { type: 'text/javascript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${id}.js`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   buildSwatches();
