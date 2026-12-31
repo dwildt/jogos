@@ -1,7 +1,7 @@
 {
   "id": "./xadrez.html",
   "name": "Relógio de Xadrez",
-  "short_name": "Xadrez",
+  "short_name": "Relógio de Xadrez",
   "description": "Cronômetro para partidas de xadrez",
   "lang": "pt-BR",
   "start_url": "./xadrez.html",
