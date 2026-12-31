@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 export async function openTatu(page) {
   await page.goto('/index.html?test');
   await expect(page.locator('#menu h1')).toHaveText('Tatu do Bem');
-  await page.waitForFunction(() => !!window.__tatuTest);
+  await page.waitForFunction(() => !!window.__tatuTest && window.__tatuTest.LEVELS.length > 0);
 }
 
 export async function startTatuLevel(page, index) {

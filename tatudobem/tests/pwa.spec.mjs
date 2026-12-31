@@ -8,7 +8,7 @@ test.describe('Tatu do Bem — PWA', () => {
       manifestPath: './manifest.webmanifest',
       name: 'Tatu do Bem',
       startUrl: './index.html',
-      cacheName: 'tatudobem-v1',
+      cacheName: 'tatudobem-v2',
       mainAsset: 'index.html',
     });
     expect(info.appleTitle).toBe('Tatu do Bem');
