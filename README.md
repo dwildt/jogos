@@ -12,6 +12,7 @@ Uma coleção de jogos educacionais para aprender brincando — geografia, lógi
 | [Quiz dos Países](https://dwildt.github.io/jogos/paises/index.html) | Preencha o mapa-múndi, descubra o país destacado ou acerte as cores da bandeira | Neste repositório |
 | [Roleta de Nomes](https://dwildt.github.io/jogos/roleta.html) | Sorteio por eliminação a partir de uma lista | Neste repositório |
 | [Relógio de Xadrez](https://dwildt.github.io/jogos/xadrez.html) | Cronômetro para partidas de xadrez | Neste repositório |
+| [Tatu do Bem](https://dwildt.github.io/jogos/tatudobem/index.html) | Quebra-cabeça de pixel art: blocos de cor para as capivaras comerem a arte | Neste repositório |
 | [Enduro](https://dwildt.github.io/enduro/) | Corrida inspirada no clássico do Atari | [dwildt/enduro](https://github.com/dwildt/enduro) |
 | [Jogo da Velha](https://dwildt.github.io/tictactoe/) | O clássico tictactoe | [dwildt/tictactoe](https://github.com/dwildt/tictactoe) |
 | [Sudoku](https://dwildt.github.io/sudoku/) | Complete a grade sem repetir números | [dwildt/sudoku](https://github.com/dwildt/sudoku) |
