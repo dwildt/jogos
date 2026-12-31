@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openTatu, tatuState } from '../helpers.mjs';
+import { openTatu, tatuState } from './helpers.mjs';
 
 test.describe('Tatu do Bem — turbo 2x', () => {
   test.beforeEach(async ({ page }) => {

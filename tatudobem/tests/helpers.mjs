@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 
 export async function openTatu(page) {
-  await page.goto('/tatudobem/index.html?test');
+  await page.goto('/index.html?test');
   await expect(page.locator('#menu h1')).toHaveText('Tatu do Bem');
   await page.waitForFunction(() => !!window.__tatuTest);
 }
@@ -33,6 +33,43 @@ export function tatuState(page) {
   });
 }
 
+export async function pickExposedBlock(page, minExposed = 1) {
+  return page.evaluate(min => {
+    const T = window.__tatuTest;
+    const S = T.S;
+    const exposed = new Set(T.exposedColors());
+    const countExposed = color => {
+      let n = 0;
+      for (let r = 0; r < S.gridH; r++) {
+        for (let c = 0; c < S.gridW; c++) {
+          if (S.grid[r][c] !== color) continue;
+          const exp = [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => {
+            const nr = r + dr, nc = c + dc;
+            return nr < 0 || nr >= S.gridH || nc < 0 || nc >= S.gridW || S.grid[nr][nc] === null;
+          });
+          if (exp) n++;
+        }
+      }
+      return n;
+    };
+    for (const b of S.tray) {
+      if (!exposed.has(b.c)) continue;
+      const cnt = countExposed(b.c);
+      if (cnt >= min) return { id: b.id, c: b.c, n: b.n, exposed: cnt, label: T.PALETTE[b.c].name };
+    }
+    return null;
+  }, minExposed);
+}
+
+export async function pickHiddenTrayBlock(page) {
+  return page.evaluate(() => {
+    const T = window.__tatuTest;
+    const exposed = new Set(T.exposedColors());
+    const b = T.S.tray.find(x => !exposed.has(x.c));
+    return b ? { id: b.id, c: b.c, n: b.n, label: T.PALETTE[b.c].name } : null;
+  });
+}
+
 export async function accelerateTime(page, factor = 6) {
   await page.addInitScript(f => {
     const raf = window.requestAnimationFrame.bind(window);
@@ -61,12 +98,7 @@ export async function playTatuLevel(page, index, { boost = true } = {}) {
   return null;
 }
 
-export async function openXadrez(page) {
-  await page.goto('/xadrez.html');
-  await expect(page.locator('#setup h1')).toContainText('Relógio de Xadrez');
-}
-
-export async function checkPwa(page, { manifestPath, name, startUrl, cacheName, mainAsset, iconPrefix = './', shortName }) {
+export async function checkPwa(page, { manifestPath, name, startUrl, cacheName, mainAsset, shortName }) {
   const info = await page.evaluate(async ({ cacheName }) => {
     const q = s => document.querySelector(s);
     const manHref = q('link[rel="manifest"]')?.getAttribute('href');
@@ -107,15 +139,14 @@ export async function checkPwa(page, { manifestPath, name, startUrl, cacheName, 
   expect(info.manifest.short_name).toBe(shortName || name);
   expect(info.manifest.start_url).toBe(startUrl);
   expect(info.manifest.display).toBe('standalone');
-  expect(info.iconHref).toBe(`${iconPrefix}icon.svg`);
-  expect(info.appleHref).toBe(`${iconPrefix}apple-touch-icon.png`);
-  expect(info.dims[`${iconPrefix}icon-192.png`]).toMatchObject({ w: 192, h: 192 });
-  expect(info.dims[`${iconPrefix}icon-512.png`]).toMatchObject({ w: 512, h: 512 });
-  expect(info.dims[`${iconPrefix}icon-maskable-512.png`]).toMatchObject({ w: 512, h: 512, purpose: 'maskable' });
+  expect(info.iconHref).toBe('./icon.svg');
+  expect(info.appleHref).toBe('./apple-touch-icon.png');
+  expect(info.dims['./icon-192.png']).toMatchObject({ w: 192, h: 192 });
+  expect(info.dims['./icon-512.png']).toMatchObject({ w: 512, h: 512 });
+  expect(info.dims['./icon-maskable-512.png']).toMatchObject({ w: 512, h: 512, purpose: 'maskable' });
   expect(info.swActive).toBe(true);
   expect(info.keys).toContain(cacheName);
   expect(info.urls.some(u => u.endsWith('/' + mainAsset))).toBe(true);
-  const icon512Path = `${iconPrefix}icon-512.png`.replace(/^\./, '');
-  expect(info.urls.some(u => u.endsWith(icon512Path))).toBe(true);
+  expect(info.urls.some(u => u.endsWith('/icon-512.png'))).toBe(true);
   return info;
 }

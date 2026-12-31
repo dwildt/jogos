@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openTatu, checkPwa } from '../helpers.mjs';
+import { openTatu, checkPwa } from './helpers.mjs';
 
 test.describe('Tatu do Bem — PWA', () => {
   test('manifest, ícones e service worker', async ({ page }) => {
@@ -9,7 +9,7 @@ test.describe('Tatu do Bem — PWA', () => {
       name: 'Tatu do Bem',
       startUrl: './index.html',
       cacheName: 'tatudobem-v1',
-      mainAsset: 'tatudobem/index.html',
+      mainAsset: 'index.html',
     });
     expect(info.appleTitle).toBe('Tatu do Bem');
     expect(info.theme).toBe('#b9824e');

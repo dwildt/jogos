@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openXadrez } from '../helpers.mjs';
+import { openXadrez } from './helpers.mjs';
 
 test.describe('Relógio de Xadrez — configuração e partida', () => {
   test.beforeEach(async ({ page }) => {

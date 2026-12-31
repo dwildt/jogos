@@ -1,19 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { openXadrez, checkPwa } from '../helpers.mjs';
+import { openXadrez, checkXadrezPwa } from './helpers.mjs';
 
 test.describe('Relógio de Xadrez — PWA', () => {
   test('manifest, ícones e service worker', async ({ page }) => {
     await openXadrez(page);
-    const info = await checkPwa(page, {
-      manifestPath: './xadrez.webmanifest',
-      name: 'Relógio de Xadrez',
-      startUrl: './xadrez.html',
-      cacheName: 'xadrez-v1',
-      mainAsset: 'xadrez.html',
-      iconPrefix: './xadrez/',
-    });
-    expect(info.appleTitle).toContain('Relógio');
-    expect(info.theme).toBe('#000000');
+    await checkXadrezPwa(page);
   });
 
   test('abre offline depois de instalar o cache', async ({ page, context }) => {

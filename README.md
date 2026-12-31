@@ -28,7 +28,7 @@ Abre em `http://localhost:8000`. É o único comando — não precisa instalar n
 
 ## Testes
 
-Os testes de navegador ficam em `tests/` e usam [Playwright](https://playwright.dev/).
+Os testes e ferramentas de cada jogo ficam dentro da pasta do próprio jogo (`tatudobem/tests/`, `xadrez/tests/`, `paises/tools/`), para facilitar levar um jogo para outro projeto. Os testes de navegador usam [Playwright](https://playwright.dev/).
 
 ```bash
 npm install                       # instala o @playwright/test (devDependency)
@@ -38,7 +38,7 @@ npm run test:tatudobem            # só o Tatu do Bem
 npm run test:xadrez               # só o Relógio de Xadrez
 ```
 
-Os testes sobem um servidor estático próprio em `tests/static-server.mjs` (porta 4173) e não dependem do `npm start`.
+Cada pasta de testes tem o próprio `playwright.config.mjs` e `static-server.mjs` (portas 4173 e 4174) e não depende do `npm start`.
 
 ## Adicionando um jogo
 
