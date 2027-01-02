@@ -255,4 +255,30 @@ test.describe('Capivárias — regras e tabuleiro', () => {
     await expect(page.locator('#btnPower')).toBeEnabled();
     await expect(page.locator('#timer')).toHaveText('2:00');
   });
+
+  test('travamento com nichos cheios sugere abrir o nicho extra e retoma a fase', async ({ page }) => {
+    await startTatuLevel(page, 0);
+    const hidden = await pickHiddenTrayBlock(page);
+    test.skip(!hidden, 'a fase 1 não tem cor inicialmente escondida na fila');
+    await page.evaluate(({ c }) => {
+      const T = window.__tatuTest;
+      const S = T.S;
+      const fake = id => ({ id, c, n: 1, pending: 0 });
+      S.filas = [[fake(9001), fake(9002)]];
+      S.slots = [null, fake(9101), fake(9102), fake(9103)];
+      T.placeBlock(9001);
+    }, { c: hidden.c });
+    await expect(page.locator('#modal')).toBeVisible();
+    await expect(page.locator('#modalTitle')).toHaveText('Sem saída!');
+    await expect(page.locator('#modalBox .btn')).toHaveText(['Abrir nicho extra', 'Tentar de novo', 'Menu']);
+    await page.locator('#modalBox .btn', { hasText: 'Abrir nicho extra' }).click();
+    await expect(page.locator('#modal')).toBeHidden();
+    await expect(page.locator('#slots .slot')).toHaveCount(5);
+    await expect(page.locator('#btnPower')).toBeDisabled();
+    const st = await tatuState(page);
+    expect(st.powerUsed).toBe(true);
+    expect(st.finished).toBe(null);
+    await page.evaluate(() => window.__tatuTest.placeBlock(9002));
+    expect((await tatuState(page)).slots[4]).toMatchObject({ c: hidden.c, n: 1 });
+  });
 });

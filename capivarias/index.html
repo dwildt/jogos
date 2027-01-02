@@ -1049,6 +1049,17 @@
     live('Tatu-Bola abriu um nicho extra');
   }
 
+  function canOpenExtraSlot() {
+    return !S.powerUsed && !S.slots.includes(null) && trayTotal() > 0;
+  }
+
+  function continueWithExtraSlot() {
+    if (!S.finished || S.finished.result !== 'stuck' || !canOpenExtraSlot()) return;
+    S.finished = null;
+    usePower();
+    updateTimerUI();
+  }
+
   function endGame(result) {
     if (S.finished) return;
     S.finished = { result };
@@ -1096,9 +1107,13 @@
       actions.append(mkBtn('Jogar de novo', 'secondary', () => startLevel(S.levelIdx)));
       if (!last) actions.append(mkBtn('Menu', 'secondary', showMenu));
     } else {
+      const extra = canOpenExtraSlot();
       h.textContent = 'Sem saída!';
-      p.textContent = 'Os nichos ficaram presos com blocos sem pixels expostos. Tente outra ordem!';
-      actions.append(mkBtn('Tentar de novo', 'primary', () => startLevel(S.levelIdx)));
+      p.textContent = extra
+        ? 'Os nichos ficaram presos com blocos sem pixels expostos. Você ainda pode abrir um nicho extra com o Tatu-Bola!'
+        : 'Os nichos ficaram presos com blocos sem pixels expostos. Tente outra ordem!';
+      if (extra) actions.append(mkBtn('Abrir nicho extra', 'primary', continueWithExtraSlot));
+      actions.append(mkBtn('Tentar de novo', extra ? 'secondary' : 'primary', () => startLevel(S.levelIdx)));
       actions.append(mkBtn('Menu', 'secondary', showMenu));
     }
     box.append(h, p, actions);
