@@ -1,28 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Capivara">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Capivara e casinha">
   <rect width="512" height="512" fill="#f5b13d"/>
   <circle cx="256" cy="256" r="212" fill="rgba(255,255,255,.14)"/>
-  <ellipse cx="266" cy="424" rx="156" ry="17" fill="rgba(60,37,19,.2)"/>
-  <!-- cauda/pixel carregado nas costas -->
-  <rect x="158" y="150" width="68" height="68" rx="15" fill="#3d7fc2" stroke="#241f1c" stroke-width="9"/>
-  <rect x="171" y="161" width="42" height="12" rx="6" fill="rgba(255,255,255,.28)"/>
-  <!-- pernas -->
-  <rect x="146" y="332" width="52" height="92" rx="24" fill="#7c4f2c" stroke="#4c3018" stroke-width="9"/>
-  <rect x="278" y="332" width="52" height="92" rx="24" fill="#7c4f2c" stroke="#4c3018" stroke-width="9"/>
-  <!-- corpo -->
-  <rect x="98" y="204" width="242" height="178" rx="86" fill="#a87548" stroke="#4c3018" stroke-width="10"/>
-  <rect x="118" y="218" width="200" height="34" rx="17" fill="#b88557" opacity=".55"/>
-  <!-- orelhas -->
-  <ellipse cx="330" cy="184" rx="23" ry="19" fill="#7c4f2c" stroke="#4c3018" stroke-width="8"/>
-  <ellipse cx="366" cy="176" rx="24" ry="20" fill="#8b5c35" stroke="#4c3018" stroke-width="8"/>
-  <!-- cabeça -->
-  <ellipse cx="372" cy="256" rx="78" ry="70" fill="#b9875a" stroke="#4c3018" stroke-width="10"/>
-  <ellipse cx="352" cy="230" rx="38" ry="22" fill="#c9996a" opacity=".5"/>
-  <!-- focinho -->
-  <ellipse cx="412" cy="292" rx="38" ry="33" fill="#efd6a2" stroke="#4c3018" stroke-width="8"/>
-  <!-- olho, nariz, boca e bochecha -->
-  <circle cx="380" cy="240" r="13" fill="#2a1c10"/>
-  <circle cx="384" cy="235" r="4.5" fill="#fff"/>
-  <ellipse cx="438" cy="282" rx="13" ry="10" fill="#2a1c10"/>
-  <path d="M 414 316 q 12 10 24 2" fill="none" stroke="#4c3018" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="352" cy="300" r="14" fill="#e58f8f" opacity=".55"/>
+  <!-- chão -->
+  <ellipse cx="266" cy="426" rx="186" ry="18" fill="rgba(60,37,19,.18)"/>
+  <!-- casinha -->
+  <ellipse cx="116" cy="422" rx="72" ry="9" fill="rgba(60,37,19,.22)"/>
+  <rect x="60" y="354" width="112" height="68" rx="10" fill="#f7efdc" stroke="#5d3a1d" stroke-width="9"/>
+  <path d="M 46 358 L 116 300 L 186 358 Z" fill="#c9694a" stroke="#5d3a1d" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M 96 420 L 96 388 Q 96 372 116 372 Q 136 372 136 388 L 136 420 Z" fill="#5d3a1d"/>
+  <!-- capivara -->
+  <g transform="translate(126 103) scale(0.74)">
+    <!-- pixel carregado nas costas -->
+    <rect x="158" y="150" width="68" height="68" rx="15" fill="#3d7fc2" stroke="#241f1c" stroke-width="9"/>
+    <rect x="171" y="161" width="42" height="12" rx="6" fill="rgba(255,255,255,.28)"/>
+    <!-- pernas -->
+    <rect x="146" y="332" width="52" height="92" rx="24" fill="#7c4f2c" stroke="#4c3018" stroke-width="9"/>
+    <rect x="278" y="332" width="52" height="92" rx="24" fill="#7c4f2c" stroke="#4c3018" stroke-width="9"/>
+    <!-- corpo -->
+    <rect x="98" y="204" width="242" height="178" rx="86" fill="#a87548" stroke="#4c3018" stroke-width="10"/>
+    <rect x="118" y="218" width="200" height="34" rx="17" fill="#b88557" opacity=".55"/>
+    <!-- orelhas -->
+    <ellipse cx="330" cy="184" rx="23" ry="19" fill="#7c4f2c" stroke="#4c3018" stroke-width="8"/>
+    <ellipse cx="366" cy="176" rx="24" ry="20" fill="#8b5c35" stroke="#4c3018" stroke-width="8"/>
+    <!-- cabeça -->
+    <ellipse cx="372" cy="256" rx="78" ry="70" fill="#b9875a" stroke="#4c3018" stroke-width="10"/>
+    <ellipse cx="352" cy="230" rx="38" ry="22" fill="#c9996a" opacity=".5"/>
+    <!-- focinho -->
+    <ellipse cx="412" cy="292" rx="38" ry="33" fill="#efd6a2" stroke="#4c3018" stroke-width="8"/>
+    <!-- olho, nariz, boca e bochecha -->
+    <circle cx="380" cy="240" r="13" fill="#2a1c10"/>
+    <circle cx="384" cy="235" r="4.5" fill="#fff"/>
+    <ellipse cx="438" cy="282" rx="13" ry="10" fill="#2a1c10"/>
+    <path d="M 414 316 q 12 10 24 2" fill="none" stroke="#4c3018" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="352" cy="300" r="14" fill="#e58f8f" opacity=".55"/>
+  </g>
 </svg>
