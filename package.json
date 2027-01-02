@@ -6,8 +6,8 @@
   "scripts": {
     "start": "npx --yes serve . -l 8000",
     "dev": "npm start",
-    "test": "npm run test:tatudobem && npm run test:xadrez",
-    "test:tatudobem": "playwright test --config tatudobem/tests/playwright.config.mjs",
+    "test": "npm run test:capivarias && npm run test:xadrez",
+    "test:capivarias": "playwright test --config capivarias/tests/playwright.config.mjs",
     "test:xadrez": "playwright test --config xadrez/tests/playwright.config.mjs"
   },
   "repository": {

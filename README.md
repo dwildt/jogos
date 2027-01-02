@@ -12,11 +12,13 @@ Uma coleção de jogos educacionais para aprender brincando — geografia, lógi
 | [Quiz dos Países](https://dwildt.github.io/jogos/paises/index.html) | Preencha o mapa-múndi, descubra o país destacado ou acerte as cores da bandeira | Neste repositório |
 | [Roleta de Nomes](https://dwildt.github.io/jogos/roleta.html) | Sorteio por eliminação a partir de uma lista | Neste repositório |
 | [Relógio de Xadrez](https://dwildt.github.io/jogos/xadrez.html) | Cronômetro para partidas de xadrez | Neste repositório |
-| [Tatu do Bem](https://dwildt.github.io/jogos/tatudobem/index.html) | Quebra-cabeça de pixel art: blocos de cor para as capivaras comerem a arte | Neste repositório |
+| [Capivárias](https://dwildt.github.io/jogos/capivarias/index.html) | Quebra-cabeça de pixel art: blocos em filas para as capivaras comerem a arte (Iniciante e Avançado 45×45) | Neste repositório |
 | [Enduro](https://dwildt.github.io/enduro/) | Corrida inspirada no clássico do Atari | [dwildt/enduro](https://github.com/dwildt/enduro) |
 | [Jogo da Velha](https://dwildt.github.io/tictactoe/) | O clássico tictactoe | [dwildt/tictactoe](https://github.com/dwildt/tictactoe) |
 | [Sudoku](https://dwildt.github.io/sudoku/) | Complete a grade sem repetir números | [dwildt/sudoku](https://github.com/dwildt/sudoku) |
 | [LogicPath](https://dwildt.github.io/logicpath/) | Programe o caminho do robô, inspirado no Cubetto | [dwildt/logicpath](https://github.com/dwildt/logicpath) |
+
+Ferramentas: [Conversor de pixel art do Capivárias](https://dwildt.github.io/jogos/capivarias/pixelart/).
 
 ## Rodando localmente
 
@@ -28,13 +30,13 @@ Abre em `http://localhost:8000`. É o único comando — não precisa instalar n
 
 ## Testes
 
-Os testes e ferramentas de cada jogo ficam dentro da pasta do próprio jogo (`tatudobem/tests/`, `xadrez/tests/`, `paises/tools/`), para facilitar levar um jogo para outro projeto. Os testes de navegador usam [Playwright](https://playwright.dev/).
+Os testes e ferramentas de cada jogo ficam dentro da pasta do próprio jogo (`capivarias/tests/`, `xadrez/tests/`, `paises/tools/`), para facilitar levar um jogo para outro projeto. Os testes de navegador usam [Playwright](https://playwright.dev/).
 
 ```bash
 npm install                       # instala o @playwright/test (devDependency)
 npx playwright install chromium   # baixa o navegador de teste (uma vez)
-npm test                          # roda tudo (Tatu do Bem e Relógio de Xadrez)
-npm run test:tatudobem            # só o Tatu do Bem
+npm test                          # roda tudo (Capivárias e Relógio de Xadrez)
+npm run test:capivarias            # só o Capivárias
 npm run test:xadrez               # só o Relógio de Xadrez
 ```
 

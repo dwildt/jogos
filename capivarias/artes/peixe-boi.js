@@ -1,0 +1,32 @@
+globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};
+globalThis.TATU_ARTES["peixe-boi"] = {
+  title: "Peixe-boi",
+  rows: [
+    "....................",
+    "....................",
+    "....KKKKKK..........",
+    "..KKNNNNNNKK........",
+    ".KNNNNNNNNNNK.......",
+    "KNNKNNNNNNNNNNK.....",
+    "KNWNNNNNNNNNNK......",
+    "KNWNNNNNNNNNNK......",
+    "KNNNNNNNNNNNNK......",
+    ".KNNNNNNNNNNNNKK....",
+    ".KNNNNNNNNNNNNNNK...",
+    "..KNNNNNNNNNNNNNNK..",
+    "...KKNNNNNNNNNNNNK..",
+    ".....KKNNNNNNNNKK...",
+    ".......KKKKKKKK.....",
+    "BBBBBBBBBBBBBBBBBBBB",
+    "CCCCCCCCCCCCCCCCCCCC",
+    "BBBBBBBBBBBBBBBBBBBB",
+    "CCCCCCCCCCCCCCCCCCCC",
+    "....................",
+  ],
+  blocks: [ { c:"N", n:25 }, { c:"N", n:25 }, { c:"N", n:25 }, { c:"N", n:25 }, { c:"K", n:25 }, { c:"B", n:25 }, { c:"C", n:25 }, { c:"N", n:22 }, { c:"K", n:18 }, { c:"B", n:15 }, { c:"C", n:15 }, { c:"W", n:2 } ],
+  filas: [
+    [ { c:"N", n:25 }, { c:"C", n:25 }, { c:"K", n:18 }, { c:"N", n:25 } ],
+    [ { c:"K", n:25 }, { c:"W", n:2 }, { c:"B", n:15 }, { c:"N", n:25 } ],
+    [ { c:"B", n:25 }, { c:"N", n:25 }, { c:"C", n:15 }, { c:"N", n:22 } ],
+  ],
+};

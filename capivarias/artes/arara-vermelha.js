@@ -1,0 +1,32 @@
+globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};
+globalThis.TATU_ARTES["arara-vermelha"] = {
+  title: "Arara-vermelha",
+  rows: [
+    "....................",
+    ".....RRRRRRRRRR.....",
+    "...RRRRRRRRRRRRRR...",
+    "..RRRRRRRRRRRRRRRR..",
+    "..RRWWRRRRRRWWRRRR..",
+    "..RRWKRRRRRRWKRRRR..",
+    "..RRWWRRRRRRWWRRRR..",
+    "..RRRRRRKKRRRRRRRR..",
+    "..RRRRRKKKKRRRRRRR..",
+    "..RRRRKKKKKKRRRRRR..",
+    "..RRRRRRKKRRRRRRRR..",
+    "..RRYYYYRRYYYYRRRR..",
+    "..RRYYYYYYYYYYRRRR..",
+    "...RRYYYYYYYYYYRR...",
+    "...RRRRYYYYRRRRRR...",
+    "....RRRRRRRRRRRR....",
+    "....RRRRR..RRRRR....",
+    "....................",
+    "....................",
+    "....................",
+  ],
+  blocks: [ { c:"R", n:25 }, { c:"R", n:25 }, { c:"R", n:25 }, { c:"R", n:25 }, { c:"R", n:25 }, { c:"R", n:25 }, { c:"Y", n:25 }, { c:"R", n:25 }, { c:"K", n:16 }, { c:"W", n:10 }, { c:"Y", n:7 }, { c:"R", n:1 } ],
+  filas: [
+    [ { c:"R", n:25 }, { c:"W", n:10 }, { c:"R", n:25 }, { c:"R", n:25 } ],
+    [ { c:"Y", n:25 }, { c:"R", n:25 }, { c:"R", n:25 }, { c:"R", n:25 } ],
+    [ { c:"K", n:16 }, { c:"Y", n:7 }, { c:"R", n:25 }, { c:"R", n:1 } ],
+  ],
+};

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Conversor imagem → pixel art — Capivárias</title>
+<style>
+  :root{
+    --bg:#f7f1e3; --panel:#fffdf6; --ink:#241f1c; --muted:#6f6357;
+    --line:#d9cdb4; --accent:#8a5a3c; --accent-ink:#fff8ec; --ok:#4e9a5a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#221c16; --panel:#2c251d; --ink:#f1e8d8; --muted:#b3a68f;
+           --line:#4a3f31; --accent:#c79a63; --accent-ink:#241c10; --ok:#7cc98a; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+        background:var(--bg); color:var(--ink); }
+  main{ max-width:1100px; margin:0 auto; padding:16px; }
+  h1{ font-size:1.3rem; margin:0 0 4px; }
+  p.sub{ color:var(--muted); margin:0 0 16px; font-size:.9rem; }
+  .cols{ display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .col{ flex:1 1 320px; min-width:300px; display:flex; flex-direction:column; gap:12px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .card h2{ font-size:.95rem; margin:0 0 10px; color:var(--accent); }
+  label{ display:block; font-size:.85rem; margin:10px 0 4px; color:var(--muted); }
+  input[type="text"]{ width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px;
+    background:var(--bg); color:var(--ink); font-size:.95rem; }
+  input[type="range"]{ width:100%; accent-color:var(--accent); }
+  .row{ display:flex; align-items:center; gap:10px; }
+  .row .val{ font-variant-numeric:tabular-nums; min-width:3.2em; font-weight:600; }
+  .check{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:.9rem; }
+  .check input{ width:18px; height:18px; accent-color:var(--accent); }
+  #drop{ border:2px dashed var(--line); border-radius:12px; padding:26px 14px; text-align:center;
+    color:var(--muted); cursor:pointer; font-size:.9rem; }
+  #drop.over{ border-color:var(--accent); color:var(--accent); }
+  #drop strong{ color:var(--ink); }
+  #origWrap{ text-align:center; }
+  #origWrap img{ max-width:100%; max-height:220px; border-radius:8px; image-rendering:pixelated; }
+  #pixWrap{ text-align:center; overflow-x:auto; }
+  #pixCanvas{ border-radius:8px; max-width:100%; cursor:crosshair; touch-action:manipulation; }
+  #swatches{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
+  .sw{ width:30px; height:30px; border-radius:6px; border:2px solid var(--line); cursor:pointer; padding:0;
+       font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .sw.chip{ width:auto; padding:4px 9px; gap:5px; font-size:.78rem; font-weight:700; }
+  #legend{ display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin:4px 0 10px; }
+  button.ghost{ background:transparent; color:var(--ink); border:1px solid var(--line); padding:6px 10px; font-size:.8rem; }
+  #pixCanvas{ image-rendering:pixelated; }
+  .sw[aria-pressed="true"]{ border-color:var(--ink); box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  .sw.empty{ background:repeating-conic-gradient(rgba(128,128,128,.35) 0% 25%, rgba(128,128,128,.12) 0% 50%) 0 0/10px 10px; }
+  #stats{ font-size:.85rem; color:var(--muted); margin-top:8px; }
+  textarea#out{ width:100%; min-height:280px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.78rem; line-height:1.45; border:1px solid var(--line); border-radius:8px;
+    background:var(--bg); color:var(--ink); padding:10px; resize:vertical; }
+  button{ border:0; border-radius:8px; padding:9px 16px; font-size:.9rem; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); font-weight:600; }
+  button:disabled{ opacity:.45; cursor:default; }
+  #copied{ color:var(--ok); font-size:.85rem; margin-left:8px; }
+  .hint{ font-size:.78rem; color:var(--muted); margin-top:6px; }
+  .empty-msg{ color:var(--muted); font-size:.9rem; text-align:center; padding:30px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conversor imagem → pixel art</h1>
+  <p class="sub">Ferramenta de desenvolvimento do <a href="../index.html">Capivárias</a>: gera uma entrada de arte (<code>rows</code>, <code>blocks</code> e <code>filas</code>) na paleta de 17 cores do jogo. Use grades até 24 para o modo Iniciante (3 filas) e 45 para o modo Avançado (4 filas). Funciona offline, sem dependências.</p>
+
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h2>1. Imagem</h2>
+        <div id="drop" role="button" tabindex="0" aria-label="Escolher imagem: clique, arraste ou cole">
+          <strong>Clique, arraste ou cole</strong> uma imagem aqui.<br>
+          A imagem é recortada em quadrado a partir do centro.
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div id="origWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Parâmetros</h2>
+        <label for="title">Título da fase</label>
+        <input type="text" id="title" value="Nova fase" maxlength="40">
+
+        <label for="size">Tamanho da grade</label>
+        <div class="row">
+          <input type="range" id="size" min="8" max="45" step="1" value="20">
+          <span class="val" id="sizeVal">20×20</span>
+        </div>
+        <div class="row" style="gap:6px; margin-top:6px">
+          <button type="button" class="ghost" id="sizeIni">Iniciante 20</button>
+          <button type="button" class="ghost" id="sizeAva">Avançado 45</button>
+        </div>
+
+        <div class="check">
+          <input type="checkbox" id="removeBg" checked>
+          <label for="removeBg" style="margin:0">Remover fundo (cor detectada nas bordas, preenchida a partir delas) → célula vazia <code>.</code></label>
+        </div>
+        <label for="bgTol">Tolerância do fundo</label>
+        <div class="row">
+          <input type="range" id="bgTol" min="0" max="100" step="1" value="36">
+          <span class="val" id="bgTolVal">36</span>
+        </div>
+        <p class="hint">Pixels totalmente transparentes sempre viram <code>.</code></p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2>3. Pré-visualização e retoque</h2>
+        <div id="swatches" role="toolbar" aria-label="Cor do pincel"></div>
+        <div class="check" style="margin:4px 0 8px">
+          <input type="checkbox" id="showLetters">
+          <label for="showLetters" style="margin:0">Mostrar letras das cores na pré-visualização (ajuda no retoque e nos desenhos 45×45)</label>
+        </div>
+        <div id="pixWrap"><div class="empty-msg" id="pixEmpty">Envie uma imagem para gerar a pixel art.</div><canvas id="pixCanvas" hidden></canvas></div>
+        <p class="hint">Escolha uma cor acima (cada botão mostra a letra usada no desenho) e clique (ou arraste) nas células para retocar a arte antes de copiar.</p>
+        <div id="legend" aria-label="Legenda de cores"></div>
+        <div id="stats" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Saída (arquivo da arte)</h2>
+        <textarea id="out" readonly spellcheck="false" aria-label="Trecho LEVELS gerado"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button type="button" id="btnCopy" disabled>Copiar</button>
+          <button type="button" id="btnDownload" disabled>Baixar .js</button>
+          <span id="copied" hidden>Copiado!</span>
+        </div>
+        <p class="hint">Salve o arquivo em <code>capivarias/artes/</code> e acrescente o id (nome do arquivo sem <code>.js</code>) à lista de <code>artes/homologadas.js</code>. Invariante garantida: soma dos blocos por cor = total de pixels da cor; cada bloco tem n ≤ 25; as <code>filas</code> preservam todos os blocos (topo = primeiro de cada fila).</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+
+  const PALETTE = {
+    K: { name:'Preto',    hex:'#241f1c' },
+    W: { name:'Branco',   hex:'#f7f1e3' },
+    R: { name:'Vermelho', hex:'#d94a3d' },
+    O: { name:'Laranja',  hex:'#ef8a34' },
+    Y: { name:'Amarelo',  hex:'#f2c84b' },
+    G: { name:'Verde',    hex:'#4e9a5a' },
+    B: { name:'Azul',     hex:'#3d7fc2' },
+    C: { name:'Céu',      hex:'#a3d8ea' },
+    N: { name:'Marrom',   hex:'#8a5a3c' },
+    P: { name:'Rosa',     hex:'#e78fa3' },
+    S: { name:'Areia',    hex:'#efd6a2' },
+    D: { name:'Grafite',  hex:'#4a4f57' },
+    L: { name:'Cinza',    hex:'#b9bfc7' },
+    A: { name:'Ouro',     hex:'#e0a526' },
+    M: { name:'Marinho',  hex:'#1f4e8c' },
+    V: { name:'Violeta',  hex:'#8e5bd6' },
+    F: { name:'Folha',    hex:'#3d7a3a' },
+  };
+
+  function hexToRgb(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToLab(r, g, b) {
+    const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const R = f(r), G = f(g), B = f(b);
+    let x = (0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / 0.95047;
+    let y = (0.2126729 * R + 0.7151522 * G + 0.0721750 * B);
+    let z = (0.0193339 * R + 0.1191920 * G + 0.9503041 * B) / 1.08883;
+    const g2 = t => (t > 0.008856 ? Math.cbrt(t) : (7.787 * t + 16 / 116));
+    x = g2(x); y = g2(y); z = g2(z);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }
+  const PAL_LAB = {};
+  for (const [k, v] of Object.entries(PALETTE)) PAL_LAB[k] = rgbToLab(...hexToRgb(v.hex));
+
+  function labDist(a, b) {
+    const dl = a[0] - b[0], da = a[1] - b[1], db = a[2] - b[2];
+    return Math.sqrt(dl * dl + da * da + db * db);
+  }
+  function nearestPalette(lab) {
+    let best = 'K', bd = Infinity;
+    for (const [k, pl] of Object.entries(PAL_LAB)) {
+      const d = labDist(lab, pl);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return best;
+  }
+
+  const state = {
+    img: null, title: 'Nova fase', n: 20, removeBg: true, bgTol: 36,
+    titleEdited: false, grid: null, brush: '.', result: null, showLetters: false,
+  };
+
+  function inkFor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? '#111' : '#fff';
+  }
+
+  function downsample(img, n) {
+    const c = document.createElement('canvas');
+    c.width = n; c.height = n;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    const side = Math.min(w, h);
+    g.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, n, n);
+    return g.getImageData(0, 0, n, n);
+  }
+
+  function bgMask(data, n, tol) {
+    const px = i => {
+      const o = i * 4;
+      return { r: data.data[o], g: data.data[o + 1], b: data.data[o + 2], a: data.data[o + 3] };
+    };
+    const labs = [];
+    for (let i = 0; i < n * n; i++) {
+      const p = px(i);
+      labs.push(p.a < 128 ? null : rgbToLab(p.r, p.g, p.b));
+    }
+    const border = new Set();
+    for (let i = 0; i < n; i++) {
+      border.add(i);
+      border.add((n - 1) * n + i);
+      border.add(i * n);
+      border.add(i * n + n - 1);
+    }
+    const modes = new Map();
+    for (const i of border) {
+      const p = px(i);
+      if (p.a < 128) continue;
+      const key = `${p.r >> 4},${p.g >> 4},${p.b >> 4}`;
+      const e = modes.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+      e.n++; e.r += p.r; e.g += p.g; e.b += p.b;
+      modes.set(key, e);
+    }
+    let best = null;
+    for (const e of modes.values()) if (!best || e.n > best.n) best = e;
+    if (!best) return new Uint8Array(n * n);
+    const bgLab = rgbToLab(best.r / best.n, best.g / best.n, best.b / best.n);
+    const within = i => labs[i] !== null && labDist(labs[i], bgLab) <= tol;
+    const mask = new Uint8Array(n * n);
+    const queue = [];
+    for (const i of border) {
+      if (within(i)) { mask[i] = 1; queue.push(i); }
+    }
+    while (queue.length) {
+      const i = queue.pop();
+      const r = Math.floor(i / n), c = i % n;
+      const nb = [];
+      if (r > 0) nb.push(i - n);
+      if (r < n - 1) nb.push(i + n);
+      if (c > 0) nb.push(i - 1);
+      if (c < n - 1) nb.push(i + 1);
+      for (const j of nb) {
+        if (!mask[j] && within(j)) { mask[j] = 1; queue.push(j); }
+      }
+    }
+    return mask;
+  }
+
+  function makeBlocks(counts, maxN = 25) {
+    const queues = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([c, t]) => {
+        const parts = [];
+        let rest = t;
+        while (rest > 0) { const n = Math.min(maxN, rest); rest -= n; parts.push({ c, n }); }
+        return parts;
+      });
+    const out = [];
+    let guard = 0;
+    while (guard++ < 2000) {
+      const remaining = queues.filter(q => q.length);
+      if (!remaining.length) break;
+      remaining.sort((a, b) =>
+        b.reduce((s, x) => s + x.n, 0) - a.reduce((s, x) => s + x.n, 0));
+      out.push(remaining[0].shift());
+    }
+    return out;
+  }
+
+  function makeFilas(blocks, n) {
+    const listas = new Map();
+    for (const b of blocks) {
+      if (!listas.has(b.c)) listas.set(b.c, []);
+      listas.get(b.c).push({ c: b.c, n: b.n });
+    }
+    const inter = [];
+    const pools = [...listas.values()];
+    while (inter.length < blocks.length) {
+      for (const p of pools) if (p.length) inter.push(p.shift());
+    }
+    const filas = Array.from({ length: n }, () => []);
+    inter.forEach((b, i) => filas[i % n].push(b));
+    return filas;
+  }
+
+  function generate() {
+    if (!state.img) return;
+    const n = state.n;
+    const data = downsample(state.img, n);
+    const px = i => {
+      const o = i * 4;
+      return { r: data.data[o], g: data.data[o + 1], b: data.data[o + 2], a: data.data[o + 3] };
+    };
+    const mask = state.removeBg ? bgMask(data, n, state.bgTol) : null;
+    const grid = [];
+    for (let r = 0; r < n; r++) {
+      let line = '';
+      for (let c = 0; c < n; c++) {
+        const i = r * n + c;
+        const p = px(i);
+        if (p.a < 128 || (mask && mask[i])) { line += '.'; continue; }
+        line += nearestPalette(rgbToLab(p.r, p.g, p.b));
+      }
+      grid.push(line.split(''));
+    }
+    state.grid = grid;
+    renderAll();
+  }
+
+  function computeResult() {
+    const grid = state.grid;
+    if (!grid) return null;
+    const rows = grid.map(r => r.join(''));
+    const counts = {};
+    let total = 0;
+    for (const row of rows) {
+      for (const ch of row) {
+        if (ch === '.') continue;
+        counts[ch] = (counts[ch] || 0) + 1;
+        total++;
+      }
+    }
+    const categoria = rows[0].length >= 30 ? 'avancado' : 'iniciante';
+    const blocks = makeBlocks(counts, categoria === 'avancado' ? 50 : 25);
+    const filas = makeFilas(blocks, categoria === 'avancado' ? 4 : 3);
+    return { title: state.title, categoria, rows, blocks, filas, counts, total };
+  }
+
+  function renderAll() {
+    state.result = computeResult();
+    renderPreview();
+    renderOutput();
+    renderStats();
+  }
+
+  let cell = 16;
+  function renderPreview() {
+    const res = state.result;
+    const cv = $('#pixCanvas');
+    if (!res || !state.grid) { cv.hidden = true; $('#pixEmpty').hidden = false; return; }
+    $('#pixEmpty').hidden = true;
+    cv.hidden = false;
+    const n = state.grid.length;
+    cell = Math.max(10, Math.min(18, Math.floor((n > 30 ? 560 : 440) / n)));
+    cv.width = n * cell; cv.height = n * cell;
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const ch = state.grid[r][c];
+        const x = c * cell, y = r * cell;
+        if (ch === '.') {
+          g.fillStyle = (r + c) % 2 ? 'rgba(128,128,128,.18)' : 'rgba(128,128,128,.32)';
+        } else {
+          g.fillStyle = PALETTE[ch].hex;
+        }
+        g.fillRect(x, y, cell, cell);
+        if (state.showLetters && ch !== '.') {
+          g.fillStyle = inkFor(PALETTE[ch].hex);
+          g.font = `700 ${Math.max(7, Math.floor(cell * 0.68))}px ui-monospace,Menlo,monospace`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(ch, x + cell / 2, y + cell / 2 + 0.5);
+        }
+      }
+    }
+    if (n <= 24) {
+      g.strokeStyle = 'rgba(0,0,0,.14)';
+      g.lineWidth = 1;
+      for (let i = 0; i <= n; i++) {
+        g.beginPath(); g.moveTo(i * cell + 0.5, 0); g.lineTo(i * cell + 0.5, cv.height); g.stroke();
+        g.beginPath(); g.moveTo(0, i * cell + 0.5); g.lineTo(cv.width, i * cell + 0.5); g.stroke();
+      }
+    }
+  }
+
+  function renderStats() {
+    const res = state.result;
+    if (!res) { $('#stats').textContent = ''; return; }
+    const colors = Object.entries(res.counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([c, t]) => `${PALETTE[c].name} (${t})`)
+      .join(', ');
+    $('#stats').textContent = `Grade ${res.rows.length}×${res.rows.length} (${res.categoria}) · ${res.total} pixels · ${Object.keys(res.counts).length} cores · ${res.blocks.length} blocos · ${res.filas.length} filas` + (colors ? ` — ${colors}` : '');
+  }
+
+  function escTitle(t) {
+    return String(t).replace(/['\\]/g, m => '\\' + m);
+  }
+
+  function slug(t) {
+    return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'nova-fase';
+  }
+
+  function renderOutput() {
+    const res = state.result;
+    const out = $('#out');
+    if (!res) { out.value = ''; $('#btnCopy').disabled = true; $('#btnDownload').disabled = true; return; }
+    const id = slug(res.title);
+    const rows = res.rows.map(r => `    '${r}',`).join('\n');
+    const blocks = res.blocks.map(b => `{ c:'${b.c}', n:${b.n} }`).join(', ');
+    const filas = res.filas.map(f => `    [ ${f.map(b => `{ c:'${b.c}', n:${b.n} }`).join(', ')} ],`).join('\n');
+    out.value = `globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};\nglobalThis.TATU_ARTES['${id}'] = {\n  title:'${escTitle(res.title)}',\n  categoria:'${res.categoria}',\n  rows:[\n${rows}\n  ],\n  blocks:[ ${blocks} ],\n  filas:[\n${filas}\n  ],\n};\n`;
+    $('#btnCopy').disabled = false;
+    $('#btnDownload').disabled = false;
+  }
+
+  function buildSwatches() {
+    const bar = $('#swatches');
+    bar.textContent = '';
+    const legend = $('#legend');
+    if (legend) legend.textContent = '';
+    const mk = (key, label, hex, name) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sw' + (key === '.' ? ' empty' : '');
+      b.style.background = hex || '';
+      if (hex) b.style.color = inkFor(hex);
+      b.textContent = key === '.' ? '·' : key;
+      b.title = name ? `${key} — ${name}` : 'Célula vazia';
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', String(state.brush === key));
+      b.addEventListener('click', () => {
+        state.brush = key;
+        for (const el of bar.children) el.setAttribute('aria-pressed', String(el === b));
+      });
+      bar.append(b);
+      if (legend && hex) {
+        const chip = document.createElement('span');
+        chip.className = 'sw chip';
+        chip.style.background = hex;
+        chip.style.color = inkFor(hex);
+        chip.textContent = `${key} ${name}`;
+        legend.append(chip);
+      }
+    };
+    mk('.', 'Borracha (célula vazia)', '');
+    for (const [k, v] of Object.entries(PALETTE)) mk(k, `Pincel ${k}: ${v.name}`, v.hex, v.name);
+  }
+
+  function paintAt(ev) {
+    if (!state.grid) return;
+    const cv = $('#pixCanvas');
+    const rect = cv.getBoundingClientRect();
+    const n = state.grid.length;
+    const scale = rect.width / cv.width;
+    const c = Math.floor((ev.clientX - rect.left) / scale / cell);
+    const r = Math.floor((ev.clientY - rect.top) / scale / cell);
+    if (r < 0 || c < 0 || r >= n || c >= n) return;
+    if (state.grid[r][c] === state.brush) return;
+    state.grid[r][c] = state.brush;
+    renderAll();
+  }
+
+  function setImage(img, suggestedTitle) {
+    state.img = img;
+    if (suggestedTitle && !state.titleEdited) {
+      state.title = suggestedTitle;
+      $('#title').value = suggestedTitle;
+    }
+    const wrap = $('#origWrap');
+    wrap.textContent = '';
+    if (img instanceof HTMLImageElement) {
+      img.alt = 'Imagem original';
+      wrap.append(img);
+    }
+    generate();
+  }
+
+  function titleFromName(name) {
+    const base = String(name).replace(/\.[a-z0-9]+$/i, '');
+    const t = base.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    return t.slice(0, 1).toUpperCase() + t.slice(1, 40);
+  }
+
+  function loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { setImage(img, titleFromName(file.name)); URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  const drop = $('#drop');
+  drop.addEventListener('click', () => $('#file').click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    loadFile(e.dataTransfer.files[0]);
+  });
+  window.addEventListener('paste', e => {
+    for (const item of e.clipboardData.items) {
+      if (item.type.startsWith('image/')) { loadFile(item.getAsFile()); break; }
+    }
+  });
+  $('#file').addEventListener('change', e => loadFile(e.target.files[0]));
+
+  $('#title').addEventListener('input', e => {
+    state.title = e.target.value || 'Nova fase';
+    state.titleEdited = true;
+    renderOutput();
+  });
+  $('#size').addEventListener('input', e => {
+    state.n = Number(e.target.value);
+    $('#sizeVal').textContent = `${state.n}×${state.n}`;
+    generate();
+  });
+  const setSize = n => {
+    state.n = n;
+    $('#size').value = n;
+    $('#sizeVal').textContent = `${n}×${n}`;
+    generate();
+  };
+  $('#sizeIni').addEventListener('click', () => setSize(20));
+  $('#sizeAva').addEventListener('click', () => setSize(45));
+  $('#showLetters').addEventListener('change', e => {
+    state.showLetters = e.target.checked;
+    renderPreview();
+  });
+  $('#removeBg').addEventListener('change', e => { state.removeBg = e.target.checked; generate(); });
+  $('#bgTol').addEventListener('input', e => { state.bgTol = Number(e.target.value); $('#bgTolVal').textContent = e.target.value; generate(); });
+
+  const cv = $('#pixCanvas');
+  let painting = false;
+  cv.addEventListener('pointerdown', e => { painting = true; cv.setPointerCapture(e.pointerId); paintAt(e); });
+  cv.addEventListener('pointermove', e => { if (painting) paintAt(e); });
+  cv.addEventListener('pointerup', () => { painting = false; });
+  cv.addEventListener('pointercancel', () => { painting = false; });
+
+  $('#btnCopy').addEventListener('click', async () => {
+    const text = $('#out').value;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      $('#out').select();
+      document.execCommand('copy');
+    }
+    $('#copied').hidden = false;
+    setTimeout(() => { $('#copied').hidden = true; }, 1600);
+  });
+
+  $('#btnDownload').addEventListener('click', () => {
+    const id = slug(state.result.title);
+    const blob = new Blob([$('#out').value], { type: 'text/javascript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${id}.js`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  buildSwatches();
+
+  window.__conversorTest = {
+    PALETTE,
+    state,
+    generate,
+    setImage,
+    setParams(p) {
+      if (p.title !== undefined) { state.title = p.title; $('#title').value = p.title; }
+      if (p.n !== undefined) { state.n = p.n; $('#size').value = p.n; $('#sizeVal').textContent = `${p.n}×${p.n}`; }
+      if (p.removeBg !== undefined) { state.removeBg = p.removeBg; $('#removeBg').checked = p.removeBg; }
+      if (p.bgTol !== undefined) { state.bgTol = p.bgTol; $('#bgTol').value = p.bgTol; $('#bgTolVal').textContent = p.bgTol; }
+      if (p.showLetters !== undefined) { state.showLetters = p.showLetters; $('#showLetters').checked = p.showLetters; }
+      if (state.img) generate();
+    },
+    paint(r, c, ch) {
+      if (!state.grid) return;
+      state.grid[r][c] = ch;
+      renderAll();
+    },
+    getResult: () => state.result,
+    getOutput: () => $('#out').value,
+  };
+})();
+</script>
+</body>
+</html>

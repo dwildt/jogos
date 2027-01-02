@@ -1,0 +1,30 @@
+globalThis.TATU_ARTES = globalThis.TATU_ARTES || {};
+globalThis.TATU_ARTES["mico-leao-dourado"] = {
+  title: "Mico-leão-dourado",
+  rows: [
+    "..................",
+    ".....YYYYYYYY.....",
+    "...YYOOOOOOOOYY...",
+    "..YOOOOOOOOOOOOY..",
+    ".YOOOKKKKKKKKOOOY.",
+    ".YOOKKKKKKKKKKOOY.",
+    "YOOKKWWKKKKWWKKOOY",
+    "YOOKKWWKKKKWWKKOOY",
+    "YOOKKKKKKKKKKKKOOY",
+    "YOOKKKKWWWWKKKKOOY",
+    "YOOKKKKWWWWKKKKOOY",
+    ".YOOKKKKKKKKKKOOY.",
+    ".YOOOKKKKKKKKOOOY.",
+    "..YOOOOOOOOOOOOY..",
+    "...YYOOOOOOOOYY...",
+    ".....YYYYYYYY.....",
+    "..................",
+    "..................",
+  ],
+  blocks: [ { c:"O", n:25 }, { c:"K", n:25 }, { c:"O", n:25 }, { c:"K", n:25 }, { c:"Y", n:25 }, { c:"O", n:25 }, { c:"K", n:25 }, { c:"Y", n:21 }, { c:"W", n:16 }, { c:"O", n:5 }, { c:"K", n:5 } ],
+  filas: [
+    [ { c:"O", n:25 }, { c:"W", n:16 }, { c:"Y", n:21 }, { c:"O", n:5 } ],
+    [ { c:"K", n:25 }, { c:"O", n:25 }, { c:"O", n:25 }, { c:"K", n:5 } ],
+    [ { c:"Y", n:25 }, { c:"K", n:25 }, { c:"K", n:25 } ],
+  ],
+};
