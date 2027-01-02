@@ -658,7 +658,7 @@
     const v = S.view, g = lctx, dpr = S.dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, v.cssW, v.cssH);
-    g.fillStyle = '#5b3a1f';
+    g.fillStyle = '#e7d4ad';
     g.fillRect(0, 0, v.cssW, v.boardH);
     g.fillStyle = '#b17a45';
     g.fillRect(0, v.boardH, v.cssW, v.yardH);
@@ -677,14 +677,20 @@
         if (ch) {
           g.fillStyle = PALETTE[ch].hex;
           rrect(g, x, y, w, h, rad); g.fill();
-          g.fillStyle = 'rgba(255,255,255,.22)';
+          g.strokeStyle = 'rgba(30,18,8,.4)';
+          g.lineWidth = Math.max(1, cell * 0.06);
+          g.stroke();
+          g.fillStyle = 'rgba(255,255,255,.24)';
           rrect(g, x + w * 0.12, y + h * 0.1, w * 0.76, h * 0.18, rad * 0.5); g.fill();
-          g.fillStyle = 'rgba(0,0,0,.16)';
+          g.fillStyle = 'rgba(0,0,0,.18)';
           g.fillRect(x + w * 0.1, y + h * 0.84, w * 0.8, Math.max(1, h * 0.08));
         } else {
-          g.fillStyle = '#4a2e16';
+          g.fillStyle = '#cdb086';
           rrect(g, x, y, w, h, rad); g.fill();
-          g.fillStyle = 'rgba(0,0,0,.25)';
+          g.strokeStyle = 'rgba(76,48,24,.28)';
+          g.lineWidth = 1;
+          g.stroke();
+          g.fillStyle = 'rgba(76,48,24,.2)';
           rrect(g, x + w * 0.14, y + h * 0.14, w * 0.72, h * 0.72, rad * 0.5); g.fill();
         }
       }
