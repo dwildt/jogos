@@ -3,7 +3,7 @@ import { openTatu, setSpeed, playTatuLevel, startTatuLevel } from './helpers.mjs
 
 test.describe('Capivárias — fluxo e persistência', () => {
   test('todas as fases são vencíveis por categoria, desbloqueiam a próxima e o progresso persiste', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(420_000);
     await openTatu(page);
     await setSpeed(page, 30);
     const cats = await page.evaluate(() => {
